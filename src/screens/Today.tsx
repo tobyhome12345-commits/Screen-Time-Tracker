@@ -166,7 +166,7 @@ function Sections({ day, data, isToday }: { day: DaySummary; data: StoredData; i
     <section className="card">
       <div className="card-head">
         <h2 className="section-title">Time sections</h2>
-        <span className="card-hint">Change them in Settings</span>
+        <span className="card-hint">Edit in Settings</span>
       </div>
       <ul className="sections">
         {usage.map(({ section: s, total, apps }) => {

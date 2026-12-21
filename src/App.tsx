@@ -67,12 +67,19 @@ export function App() {
     scroller.current?.scrollTo({ top: 0 });
   }, [tab]);
 
-  if (status === 'loading') return <main className="screen" />;
-  if (status === 'setup') return <Setup onCheck={check} />;
+  const glow = <div className="bg-glow" aria-hidden />;
+  if (status === 'loading') return glow;
+  if (status === 'setup')
+    return (
+      <>
+        {glow}
+        <Setup onCheck={check} />
+      </>
+    );
 
   return (
     <>
-      <div className="bg-glow" aria-hidden />
+      {glow}
       <main className="screen" ref={scroller}>
         {!granted && (
           <button className="banner" onClick={() => void UsageStats.openUsageAccessSettings()}>
@@ -97,7 +104,9 @@ export function App() {
       <nav className="dock" aria-label="Sections">
         {TABS.map(({ id, label, icon: Icon }) => (
           <button key={id} className="dock-btn" aria-current={tab === id ? 'page' : undefined} onClick={() => setTab(id)}>
-            <Icon size={22} strokeWidth={tab === id ? 2.4 : 2} />
+            <span className="dock-icon">
+              <Icon size={21} strokeWidth={tab === id ? 2.4 : 2} />
+            </span>
             <span>{label}</span>
           </button>
         ))}

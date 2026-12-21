@@ -2,7 +2,7 @@
 
 Tracks your Android screen time **reliably**, straight from Android's own usage records (the same data Digital Wellbeing uses). Offline, no accounts, nothing leaves your phone.
 
-> Sunny "golden hour" theme (follows your phone's light/dark mode), with streaks 🔥.
+> Same look as its sibling app **Get Moving**: orange glow, sharp physical cards and big condensed numbers. Follows your phone's light/dark mode.
 
 ## 📲 Install on Android
 

@@ -1,31 +1,37 @@
-/* Screen Time theme: "golden hour". Warm cream with a sunny glow, a bright yellow hero card,
-   chunky rounded cards and a floating dark dock. Follows the phone's light/dark setting. */
+/* Screen Time wears the Get Moving look: dark glow, sharp physical cards, orange energy,
+   big condensed Anton numbers. Follows the phone's light/dark setting. */
 :root {
   color-scheme: light;
-  --bg: #f7f2e8;
-  --glow-1: rgba(255, 210, 60, 0.6);
-  --glow-2: rgba(255, 160, 40, 0.3);
-  --surface: #fffdf8;
-  --surface-2: #f3ecdf;
-  --border: rgba(70, 48, 12, 0.08);
-  --text: #2b2114;
-  --text-2: #6f6250;
-  --text-3: #978872;
-  --ink: #3a2a12;
-  --ink-text: #fff6df;
-  --hero-1: #fff4b8;
-  --hero-2: #ffe066;
-  --hero-3: #ffc533;
-  --hero-text: #2b1d05;
-  --hero-text-2: rgba(43, 29, 5, 0.66);
-  --tick-off: rgba(58, 42, 18, 0.15);
-  --tick-on: #3a2a12;
-  --dock: #1f1912;
-  --dock-text: #a99a84;
-  --dock-on: #ffd23f;
-  --bad: #c0261d;
-  --good: #15803d;
-  --shadow: 0 1px 2px rgba(70, 48, 12, 0.05), 0 10px 30px -8px rgba(70, 48, 12, 0.12);
+  --bg: #e9e7e3;
+  --surface: #ffffff;
+  --surface-2: #f2f0ec;
+  --surface-3: #e3dfd9;
+  --border: rgba(20, 14, 8, 0.16);
+  --text: #111111;
+  --text-2: #55504a;
+  --text-3: #8a837b;
+  --accent: #ea580c;
+  --accent-ink: #ffffff;
+  --active: #ea580c;
+  --active-solid: #c2410c;
+  --ink: var(--accent);
+  --ink-text: #ffffff;
+  --hero-text: var(--text);
+  --hero-text-2: var(--text-2);
+  --tick-off: var(--surface-3);
+  --tick-on: var(--active);
+  --dock: #141416;
+  --dock-text: rgba(255, 255, 255, 0.55);
+  --dock-on: #ffffff;
+  --bad: #dc2626;
+  --good: #0b7a34;
+  --edge-hi: rgba(255, 255, 255, 0.95);
+  --edge-lo: rgba(20, 14, 8, 0.08);
+  --slab: #cbc3b8;
+  --shadow: inset 0 1px 0 var(--edge-hi), 0 4px 0 var(--slab), 0 16px 26px -14px rgba(60, 30, 10, 0.4);
+  --glow-a: 58%;
+  --glow-b: 45%;
+  --grain: 0.06;
   /* chart colours (validated set, light) */
   --c1: #257de0;
   --c2: #f47230;
@@ -35,46 +41,51 @@
   --c6: #008a17;
   --c7: #6a4ce2;
   --c8: #ec4647;
-  --c-other: #bcb09d;
+  --c-other: #b3a89e;
   --t1: #dbeafe;
   --t1-ink: #1d4ed8;
   --t2: #ffedd5;
   --t2-ink: #c2410c;
   --t3: #ede9fe;
   --t3-ink: #6d28d9;
-  --radius: 24px;
-  --font: 'Outfit Variable', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --streak: var(--active-solid);
+  --streak-ink: #ffffff;
+  --flame-1: #ffb45c;
+  --flame-2: #ea580c;
+  --radius-xs: 3px;
+  --radius-sm: 4px;
+  --radius-md: 6px;
+  --radius-lg: 8px;
+  --radius: var(--radius-md);
+  --font: 'Archivo Variable', 'Archivo', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --font-display: 'Anton', 'Archivo Variable', 'Impact', sans-serif;
   --safe-top: var(--safe-area-inset-top, env(safe-area-inset-top, 0px));
   --safe-bottom: var(--safe-area-inset-bottom, env(safe-area-inset-bottom, 0px));
-  --dock-h: 72px;
-  --now-bg: rgba(255, 214, 70, 0.3);
-  --streak: #ffc533;
-  --streak-ink: #2b1d05;
-  --flame-1: #ff9f1a;
-  --flame-2: #f2541b;
+  --dock-h: 70px;
 }
 @media (prefers-color-scheme: dark) {
   :root {
     color-scheme: dark;
-    --bg: #110e0a;
-    --glow-1: rgba(255, 196, 40, 0.24);
-    --glow-2: rgba(255, 130, 20, 0.14);
-    --surface: #1f1b16;
-    --surface-2: #2b261f;
-    --border: rgba(255, 240, 210, 0.07);
-    --text: #f8f0e0;
-    --text-2: #bbad95;
-    --text-3: #8d806c;
-    --ink: #ffd23f;
-    --ink-text: #241a08;
-    --dock: #2a241c;
-    --dock-text: #9c8f7b;
-    --now-bg: rgba(255, 210, 63, 0.11);
-    --streak: #e8a917;
-    --streak-ink: #1d1404;
-    --bad: #ff7a6b;
-    --good: #4ade80;
-    --shadow: 0 1px 2px rgba(0, 0, 0, 0.3), 0 10px 30px -10px rgba(0, 0, 0, 0.5);
+    --bg: #0b0b0c;
+    --surface: #18181a;
+    --surface-2: #232326;
+    --surface-3: #2f2f33;
+    --border: rgba(255, 255, 255, 0.1);
+    --text: #f6f4f1;
+    --text-2: #aaa49d;
+    --text-3: #7d776f;
+    --active: #fb923c;
+    --tick-on: var(--active);
+    --bad: #f87171;
+    --good: #53c97a;
+    --edge-hi: rgba(255, 255, 255, 0.075);
+    --edge-lo: rgba(0, 0, 0, 0.5);
+    --slab: #050505;
+    --shadow: inset 0 1px 0 var(--edge-hi), 0 4px 0 var(--slab), 0 18px 34px -14px rgba(0, 0, 0, 0.9);
+    --glow-a: 88%;
+    --glow-b: 70%;
+    --grain: 0.09;
+    --dock: #1d1d20;
     --c1: #338ced;
     --c2: #e76624;
     --c3: #00a888;
@@ -83,14 +94,19 @@
     --c6: #0aac23;
     --c7: #9887ef;
     --c8: #eb6263;
-    --c-other: #6b6052;
+    --c-other: #5e5852;
     --t1: rgba(51, 140, 237, 0.18);
     --t1-ink: #8ab8f5;
-    --t2: rgba(231, 102, 36, 0.18);
-    --t2-ink: #f5a476;
+    --t2: rgba(251, 146, 60, 0.18);
+    --t2-ink: #fdba74;
     --t3: rgba(152, 135, 239, 0.2);
     --t3-ink: #bcb0f6;
   }
+}
+:root {
+  --active-soft: color-mix(in oklab, var(--active) 15%, var(--surface));
+  --now-bg: var(--active-soft);
+  --surface-raised: linear-gradient(180deg, color-mix(in oklab, var(--surface) 94%, #fff) 0%, var(--surface) 38%);
 }
 
 *,
@@ -140,21 +156,6 @@ button:disabled {
   display: flex;
   align-items: center;
   gap: 8px;
-}
-
-/* Sunny glow behind everything */
-.bg-glow {
-  position: fixed;
-  inset: 0;
-  z-index: -1;
-  pointer-events: none;
-  background:
-    radial-gradient(70vmax 46vmax at 85% -8%, var(--glow-1), transparent 62%),
-    radial-gradient(60vmax 40vmax at -10% 8%, var(--glow-2), transparent 60%),
-    var(--bg);
-}
-body:has(.bg-glow) {
-  background: transparent;
 }
 
 .screen {
@@ -336,8 +337,8 @@ body:has(.bg-glow) {
   padding: 18px 18px 16px;
   color: var(--hero-text);
   background:
-    radial-gradient(120% 90% at 50% 105%, rgba(255, 255, 255, 0.55), transparent 55%),
-    linear-gradient(150deg, var(--hero-1), var(--hero-2) 48%, var(--hero-3));
+    var(--surface-raised);
+  background-color: var(--surface);
   box-shadow:
     0 18px 40px -16px rgba(230, 150, 0, 0.55),
     inset 0 1px 0 rgba(255, 255, 255, 0.6);
@@ -366,7 +367,7 @@ body:has(.bg-glow) {
   font-weight: 600;
   padding: 5px 10px;
   border-radius: 999px;
-  background: rgba(255, 255, 255, 0.55);
+  background: var(--surface-2);
 }
 .hero-total {
   display: block;
@@ -385,7 +386,7 @@ body:has(.bg-glow) {
   margin-top: 4px;
 }
 .hero-sub.over {
-  color: #a3180f;
+  color: var(--bad);
   font-weight: 600;
 }
 .hero-note {
@@ -405,13 +406,13 @@ body:has(.bg-glow) {
   font-weight: 600;
   padding: 6px 12px 6px 9px;
   border-radius: 999px;
-  background: rgba(255, 255, 255, 0.55);
+  background: var(--surface-2);
 }
 .trend.up {
-  color: #a3180f;
+  color: var(--bad);
 }
 .trend.down {
-  color: #116b32;
+  color: var(--good);
 }
 
 /* Gauge */
@@ -420,7 +421,7 @@ body:has(.bg-glow) {
   margin: 8px auto 0;
   max-width: 330px;
 }
-.gauge svg {
+.gauge > svg {
   display: block;
   width: 100%;
   height: auto;
@@ -545,7 +546,7 @@ body:has(.bg-glow) {
   flex: none;
 }
 .sec.now .sec-emoji {
-  background: var(--hero-2);
+  background: var(--active-soft);
 }
 .sec-main {
   flex: 1;
@@ -588,7 +589,7 @@ body:has(.bg-glow) {
   display: block;
   height: 100%;
   border-radius: 3px;
-  background: linear-gradient(90deg, var(--hero-3), #f59e0b);
+  background: var(--active);
 }
 .sec-right {
   display: flex;
@@ -1001,7 +1002,7 @@ body:has(.bg-glow) {
   font-weight: 600;
 }
 .chip[aria-pressed='true'] {
-  background: var(--hero-2);
+  background: var(--active-soft);
   color: var(--hero-text);
 }
 .sec-edit {
@@ -1050,7 +1051,7 @@ body:has(.bg-glow) {
 .text-in:focus,
 .time-in:focus {
   outline: none;
-  border-color: var(--hero-3);
+  border-color: var(--accent);
 }
 .emoji-grid {
   display: grid;
@@ -1064,7 +1065,7 @@ body:has(.bg-glow) {
   border-radius: 10px;
 }
 .emoji-grid button[aria-pressed='true'] {
-  background: var(--hero-2);
+  background: var(--active-soft);
 }
 .foot-note {
   text-align: center;
@@ -1255,7 +1256,7 @@ body:has(.bg-glow) {
   border-radius: 28px;
   display: grid;
   place-items: center;
-  background: rgba(255, 255, 255, 0.5);
+  background: var(--active-soft);
   flex: none;
 }
 .streak-num {
@@ -1286,7 +1287,7 @@ body:has(.bg-glow) {
 .streak-next-bar {
   height: 10px;
   border-radius: 999px;
-  background: rgba(58, 42, 18, 0.14);
+  background: var(--surface-3);
   overflow: hidden;
 }
 .streak-next-bar span {
@@ -1549,4 +1550,491 @@ body:has(.bg-glow) {
 .dock {
   width: min(400px, calc(100% - 32px));
   padding: 0 6px;
+}
+
+/* ════════ Get Moving look (loaded last, refines everything above) ════════ */
+
+/* Glow: a tight diagonal band of orange light with dark space either side, plus film grain */
+.bg-glow {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  overflow: hidden;
+  background: var(--bg);
+}
+body:has(.bg-glow) {
+  background: var(--bg);
+}
+.bg-glow::before {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 44%;
+  width: 135vmax;
+  height: 42vmax;
+  transform: translate(-50%, -50%) rotate(-38deg);
+  background:
+    radial-gradient(closest-side at 56% 50%, color-mix(in oklab, #ffb45c var(--glow-b), transparent), transparent 40%),
+    radial-gradient(closest-side, color-mix(in oklab, var(--accent) var(--glow-a), transparent), color-mix(in oklab, var(--accent) calc(var(--glow-a) * 0.4), transparent) 50%, transparent 85%);
+}
+.bg-glow::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  opacity: var(--grain);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.5 0 0 0 0 0.5 0 0 0 0 0.5 0 0 0 1.4 -0.2'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");
+  mix-blend-mode: overlay;
+}
+
+/* Big condensed numbers + titles */
+.head-title,
+.hero-total,
+.streak-num,
+.stepper-val,
+.tile-value,
+.donut-mid b,
+.sec-right b,
+.legend-val,
+.app-time,
+.bubble-pct,
+.setup h1,
+.sheet h2 {
+  font-family: var(--font-display);
+  font-weight: 400;
+  letter-spacing: 0.01em;
+}
+.head-title {
+  font-size: 50px;
+  text-transform: uppercase;
+  line-height: 0.92;
+  transform: skewX(-7deg);
+  transform-origin: left bottom;
+  overflow: visible;
+}
+.head-hello {
+  font-size: 12px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  margin-bottom: 4px;
+}
+.head-date {
+  font-size: 12px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  margin-top: 8px;
+}
+.setup h1,
+.sheet h2 {
+  text-transform: uppercase;
+  transform: skewX(-7deg);
+  transform-origin: left bottom;
+}
+.setup h1 {
+  font-size: 42px;
+}
+.hero-total {
+  font-size: 64px;
+  line-height: 0.95;
+}
+.gauge .hero-total {
+  font-size: 56px;
+}
+.streak-num {
+  font-size: 80px;
+}
+.tile-value {
+  font-size: 26px;
+}
+.stepper-val {
+  font-size: 48px;
+}
+.donut-mid b {
+  font-size: 32px;
+}
+.sec-right b,
+.legend-val,
+.app-time {
+  font-size: 19px;
+}
+.app-time small {
+  font-family: var(--font);
+}
+.bubble-pct {
+  stroke-width: 2px;
+}
+
+/* Section titles: condensed caps with a slashed orange tab ///  */
+.section-title {
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: 22px;
+  text-transform: uppercase;
+  letter-spacing: 0.01em;
+  line-height: 1;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+.section-title::before {
+  content: '';
+  flex: none;
+  width: 20px;
+  height: 13px;
+  background: repeating-linear-gradient(115deg, var(--accent) 0 4px, transparent 4px 8px);
+}
+.card-hint,
+.hero-kicker,
+.tile-label,
+.badge-now {
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  font-size: 11.5px;
+  font-weight: 800;
+}
+.hero-kicker {
+  font-size: 12.5px;
+}
+
+/* Physical slabs */
+.card,
+.tile,
+.hero {
+  background: var(--surface-raised);
+  background-color: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  outline: 1px solid color-mix(in oklab, var(--text) 4%, transparent);
+  outline-offset: -1px;
+}
+.hero {
+  position: relative;
+  overflow: hidden;
+  color: var(--text);
+}
+/* Hazard stripe in the hero's top-right corner */
+.hero::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 64px;
+  height: 8px;
+  background: repeating-linear-gradient(115deg, var(--accent) 0 6px, transparent 6px 12px);
+  opacity: 0.85;
+  pointer-events: none;
+}
+.hero-limit,
+.trend {
+  border-radius: var(--radius-xs);
+  font-weight: 800;
+}
+.tick.on {
+  stroke: var(--active);
+  filter: drop-shadow(0 0 6px color-mix(in oklab, var(--active) 60%, transparent));
+}
+.tick.on.over {
+  stroke: var(--bad);
+  filter: none;
+}
+.tick {
+  stroke-linecap: butt;
+}
+.tile-icon,
+.sec-emoji,
+.ms-emoji,
+.flame-wrap,
+.flame-chip,
+.app-icon,
+.readout,
+.banner,
+.sec,
+.text-in,
+.time-in,
+.emoji-grid button {
+  border-radius: var(--radius-sm);
+}
+.app-icon {
+  border-radius: 22%;
+}
+.sec-icons .app-icon {
+  border-radius: 5px;
+}
+.app-bar,
+.app-bar span,
+.sec-bar,
+.sec-bar span,
+.streak-next-bar,
+.streak-next-bar span {
+  border-radius: 1px;
+}
+.sec-bar span {
+  background: var(--active);
+}
+.sec.now {
+  box-shadow: inset 3px 0 0 var(--accent);
+}
+.sec.now .sec-emoji,
+.got .ms-emoji {
+  background: var(--accent);
+}
+.badge-now {
+  border-radius: var(--radius-xs);
+  font-size: 10px;
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+
+/* Buttons read like printed keys: condensed caps, hard bottom edge */
+.btn,
+.pill-btn {
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  font-size: 15px;
+  font-weight: 850;
+  font-variation-settings: 'wdth' 90;
+  border-radius: var(--radius-sm);
+}
+.btn-primary,
+.pill-btn,
+.round-btn {
+  background: linear-gradient(180deg, color-mix(in oklab, var(--accent) 84%, #fff) 0%, var(--accent) 55%);
+  background-color: var(--accent);
+  color: var(--accent-ink);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.35),
+    0 3px 0 color-mix(in oklab, var(--accent) 58%, #000),
+    0 10px 20px -10px color-mix(in oklab, var(--accent) 80%, transparent);
+}
+.btn-primary:active,
+.pill-btn:active,
+.round-btn:active {
+  transform: translateY(2px);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.3),
+    0 1px 0 color-mix(in oklab, var(--accent) 58%, #000);
+}
+.btn-soft {
+  background: var(--surface-2);
+  color: var(--text);
+  box-shadow:
+    inset 0 1px 0 var(--edge-hi),
+    0 2px 0 var(--edge-lo);
+}
+.round-btn {
+  border-radius: var(--radius-sm);
+}
+.icon-btn {
+  border-radius: var(--radius-sm);
+  background: var(--surface-raised);
+  background-color: var(--surface);
+  border: 1px solid var(--border);
+  color: var(--text);
+  box-shadow:
+    inset 0 1px 0 var(--edge-hi),
+    0 2px 0 var(--edge-lo),
+    0 6px 14px -8px rgba(0, 0, 0, 0.4);
+}
+.icon-btn.sm {
+  box-shadow:
+    inset 0 1px 0 var(--edge-hi),
+    0 2px 0 var(--edge-lo);
+}
+.icon-btn:active {
+  transform: translateY(2px);
+}
+.link-btn {
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  font-size: 12.5px;
+  font-weight: 800;
+}
+
+/* Segmented control: machined slot */
+.seg {
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  box-shadow: inset 0 2px 3px rgba(0, 0, 0, 0.12);
+  padding: 3px;
+}
+.seg button {
+  border-radius: var(--radius-xs);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  font-size: 11.5px;
+  font-weight: 800;
+}
+.seg button[aria-selected='true'] {
+  background: var(--accent);
+  color: var(--accent-ink);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.3),
+    0 2px 0 color-mix(in oklab, var(--accent) 58%, #000);
+}
+.chip {
+  border-radius: var(--radius-sm);
+  font-weight: 800;
+  box-shadow:
+    inset 0 1px 0 var(--edge-hi),
+    0 2px 0 var(--edge-lo);
+}
+.chip[aria-pressed='true'] {
+  background: var(--accent);
+  color: var(--accent-ink);
+  box-shadow: 0 2px 0 color-mix(in oklab, var(--accent) 58%, #000);
+}
+.emoji-grid button[aria-pressed='true'] {
+  background: var(--active-soft);
+  box-shadow: inset 0 0 0 2px var(--accent);
+}
+
+/* Charts on hard edges */
+.donut-track,
+.donut-seg {
+  stroke-width: 28;
+}
+.wd-dot {
+  border-radius: var(--radius-sm);
+  transform: skewX(-7deg);
+}
+.wd-dot > * {
+  transform: skewX(7deg);
+}
+.wd.today .wd-dot {
+  box-shadow:
+    0 0 0 2px var(--surface),
+    0 0 0 4px var(--text);
+}
+.wd.live .wd-dot,
+.cal-day.live .band {
+  background: var(--active-soft);
+  color: var(--active);
+}
+.cal-day.live .num {
+  color: var(--active);
+}
+.cal-day .band {
+  border-radius: var(--radius-sm);
+  left: calc(50% - 17px);
+  right: calc(50% - 17px);
+}
+.cal-day .num {
+  border-radius: var(--radius-sm);
+}
+.cal-day.today .num {
+  box-shadow: 0 0 0 2px var(--text);
+}
+.swatch.ring {
+  border-radius: 2px;
+  box-shadow: inset 0 0 0 2px var(--text);
+}
+.flame {
+  color: var(--flame-2);
+  fill: var(--flame-1);
+}
+.flame-chip {
+  background: linear-gradient(180deg, color-mix(in oklab, var(--accent) 80%, #fff) 0%, var(--accent) 50%, color-mix(in oklab, var(--accent) 86%, #000) 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.4),
+    0 3px 0 color-mix(in oklab, var(--accent) 55%, #000);
+}
+.streak-card-main b {
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: 24px;
+  text-transform: uppercase;
+  letter-spacing: 0.01em;
+}
+.streak-card-next {
+  font-family: var(--font);
+  text-transform: none;
+}
+.section-title {
+  white-space: nowrap;
+}
+.streak-unit {
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  font-size: 14px;
+  font-weight: 800;
+}
+
+/* Dock: dark phone dock, the active tab is a lit orange key */
+.dock {
+  left: 12px;
+  right: 12px;
+  transform: none;
+  width: auto;
+  max-width: 536px;
+  margin: 0 auto;
+  height: auto;
+  padding: 6px;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 4px;
+  border-radius: var(--radius-lg);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.08),
+    0 16px 32px -10px rgba(0, 0, 0, 0.6);
+  bottom: calc(10px + var(--safe-bottom));
+}
+.dock-btn {
+  height: auto;
+  padding: 5px 0 3px;
+  border-radius: var(--radius);
+  font-size: 10.5px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+.dock-btn[aria-current='page'] {
+  color: #fff;
+  font-weight: 800;
+}
+.dock-icon {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 32px;
+  border-radius: var(--radius-sm);
+  transition:
+    background 0.25s,
+    transform 0.2s;
+}
+.dock-btn[aria-current='page'] .dock-icon {
+  background: var(--accent);
+  color: var(--accent-ink);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.3),
+    0 4px 14px -2px color-mix(in oklab, var(--accent) 70%, transparent);
+}
+.dock-btn[aria-current='page'] svg {
+  filter: none;
+}
+.dock-btn:active .dock-icon {
+  transform: scale(0.92);
+}
+.sheet {
+  border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+}
+
+.gauge > svg {
+  overflow: visible;
+}
+.tile-label {
+  font-size: 10.5px;
+  letter-spacing: 0.03em;
+  white-space: nowrap;
+}
+
+.chg {
+  border-radius: var(--radius-xs);
+  font-weight: 800;
+}
+.columns .ref {
+  pointer-events: none;
 }

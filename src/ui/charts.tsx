@@ -278,14 +278,6 @@ export function StackedColumns({
   const y = (v: number) => H - (v / max) * (H - 8);
   return (
     <svg className="columns" viewBox={`0 0 ${W} ${H + 20}`} role="img" aria-label="Screen time chart">
-      {lines.map((l) => (
-        <g key={l.kind} className={`ref ref-${l.kind}`}>
-          <line x1={0} x2={W} y1={y(l.value)} y2={y(l.value)} />
-          <text x={W} y={y(l.value) - 4} textAnchor="end">
-            {l.label}
-          </text>
-        </g>
-      ))}
       <line className="base" x1={0} x2={W} y1={H + 0.5} y2={H + 0.5} />
       {columns.map((c, i) => {
         const x = i * slot + (slot - bw) / 2;
@@ -317,6 +309,14 @@ export function StackedColumns({
           </g>
         );
       })}
+      {lines.map((l) => (
+        <g key={l.kind} className={`ref ref-${l.kind}`}>
+          <line x1={0} x2={W} y1={y(l.value)} y2={y(l.value)} />
+          <text x={l.kind === 'avg' ? 0 : W} y={y(l.value) - 4} textAnchor={l.kind === 'avg' ? 'start' : 'end'}>
+            {l.label}
+          </text>
+        </g>
+      ))}
     </svg>
   );
 }
