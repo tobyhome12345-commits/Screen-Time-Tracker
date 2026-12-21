@@ -2,7 +2,7 @@
 
 Tracks your Android screen time **reliably**, straight from Android's own usage records (the same data Digital Wellbeing uses). Offline, no accounts, nothing leaves your phone.
 
-> This is the **start** of the app: the focus right now is getting the tracking accurate. Streaks and the full theme come next.
+> Sunny "golden hour" theme (follows your phone's light/dark mode). Streaks come next.
 
 ## 📲 Install on Android
 
@@ -18,11 +18,17 @@ Tracks your Android screen time **reliably**, straight from Android's own usage 
 
 To update: open the same link again and tap **Update**. Your saved history stays.
 
-## ✅ What it does right now
+## ✅ What it does
 
-- **Today:** total screen time, unlocks, first unlock, apps used, time per hour, and every app with its time and number of opens.
-- **History:** step back day by day, plus a last-7-days chart. Every day is saved in the app, so history outlasts Android's own ~1 week of detailed records (just open the app at least once a week).
-- **Data check:** shows exactly what was read (how far back Android's records go, how many records, when it last updated), plus how to compare with Digital Wellbeing.
+- **Today:** a semi-circle gauge filling up to your daily limit, unlocks, first unlock, apps used, and:
+  - **Time sections**: Night, Morning, School, After school, Evening, Bedtime, with the time and apps used in each. The section you're in now is highlighted. Rename them, move their times, add or remove them in Settings.
+  - **By hour**: stacked bars showing which apps you used each hour (tap a bar for details).
+  - **Where it went**: **bubbles** (one bubble per app, sized by time) or a **donut**.
+  - Every app with its time and number of opens.
+- **Trends (7 or 30 days):** daily average and how it compares with the period before, days under your limit, a stacked bar per day with average and limit lines, top apps per day with their change, and average time per section.
+- **Settings:** daily limit, time sections, and **Data check** (exactly what was read from Android, plus how to compare with Digital Wellbeing).
+- Every day is saved in the app, so history outlasts Android's own ~1 week of detailed records (just open the app at least once a week).
+- Each app keeps the same colour on every chart.
 
 ## 🧮 How screen time is counted
 
@@ -30,9 +36,9 @@ To update: open the same link again and tap **Update**. Your saved history stays
 - Time only counts while the screen is **on and unlocked**: the lock screen never counts.
 - The **home screen** (One UI Home) and System UI aren't counted as app time.
 - Moving between screens inside one app counts as one open, not several.
-- Days are split at midnight, and hours are worked out correctly on the days the clocks change.
+- Days are split at midnight and time is recorded per 15 minutes (for time sections), correctly on the days the clocks change.
 
-All of this lives in `src/tracking/engine.ts` and is covered by unit tests (`npm test`).
+All of this lives in `src/tracking/engine.ts` (sections in `src/tracking/sections.ts`) and is covered by unit tests (`npm test`).
 
 ## 🛠 How it's built
 

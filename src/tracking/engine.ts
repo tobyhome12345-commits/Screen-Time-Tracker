@@ -6,7 +6,8 @@
  * - Time only counts while the screen is ON and UNLOCKED (screen off or sitting on the lock
  *   screen never counts, even if an app forgot to report a pause).
  * - Home-screen launchers (and System UI) are not apps you "use", so their time isn't counted.
- * - Intervals are split at local midnight and at every local hour (DST-safe).
+ * - Intervals are split at local midnight and at every local quarter hour (DST-safe), so time
+ *   sections like "School 8:30–3:30" can be worked out later.
  */
 
 export const EV = {
@@ -32,6 +33,8 @@ export interface AppUsage {
   ms: number;
   /** Times the app came to the screen from another app / the home screen */
   opens: number;
+  /** Time per local quarter-hour slot (key = hour*4 + quarter, only slots that were used) */
+  q?: Record<number, number>;
 }
 
 export interface DaySummary {
@@ -73,9 +76,15 @@ export const addDays = (dayStart: number, n: number) => {
   return new Date(d.getFullYear(), d.getMonth(), d.getDate() + n).getTime();
 };
 
-const nextHour = (ts: number) => {
+const nextQuarter = (ts: number) => {
   const d = new Date(ts);
-  return new Date(d.getFullYear(), d.getMonth(), d.getDate(), d.getHours() + 1).getTime();
+  return new Date(d.getFullYear(), d.getMonth(), d.getDate(), d.getHours(), Math.floor(d.getMinutes() / 15) * 15 + 15).getTime();
+};
+
+/** Quarter-hour slot of the day (0–95) for a timestamp, in local time. */
+export const slotOf = (ts: number) => {
+  const d = new Date(ts);
+  return d.getHours() * 4 + Math.floor(d.getMinutes() / 15);
 };
 
 function emptyDay(key: string, complete: boolean, covered: boolean, now: number): DaySummary {
@@ -126,13 +135,17 @@ export function summarize(input: RawEvent[], opts: SummarizeOptions): Map<string
     const lo = Math.max(a, firstDay);
     const hi = Math.min(b, now);
     for (let s = lo; s < hi; ) {
-      const e = Math.min(nextHour(s), hi);
+      const e = Math.min(nextQuarter(s), hi);
       const day = days.get(dayKey(s));
       if (day) {
         const ms = e - s;
+        const slot = slotOf(s);
         day.total += ms;
-        day.hourly[new Date(s).getHours()] += ms;
-        (day.apps[pkg] ??= { ms: 0, opens: 0 }).ms += ms;
+        day.hourly[slot >> 2] += ms;
+        const app = (day.apps[pkg] ??= { ms: 0, opens: 0 });
+        app.ms += ms;
+        const q = (app.q ??= {});
+        q[slot] = (q[slot] ?? 0) + ms;
       }
       s = e;
     }

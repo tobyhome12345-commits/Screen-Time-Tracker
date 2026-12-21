@@ -2,6 +2,7 @@ import { useSyncExternalStore } from 'react';
 import { Preferences } from '@capacitor/preferences';
 import { UsageStats, decode, type AppInfo } from '../native/usage';
 import { addDays, dayKey, startOfDay, summarize, type DaySummary } from '../tracking/engine';
+import { DEFAULT_SECTIONS, type Section } from '../tracking/sections';
 
 /* Saved history. Android only keeps its raw usage records for about a week, so every finished
    day is summarised and stored here; that's what streaks and long-term stats will build on. */
@@ -22,6 +23,14 @@ export interface Health {
   error?: string;
 }
 
+export interface Settings {
+  /** Daily screen time limit in minutes (what the gauge measures against) */
+  limitMin: number;
+  sections: Section[];
+}
+
+export const DEFAULT_SETTINGS: Settings = { limitMin: 4 * 60, sections: DEFAULT_SECTIONS };
+
 export interface StoredData {
   schemaVersion: 1;
   days: Record<string, DaySummary>;
@@ -29,9 +38,10 @@ export interface StoredData {
   labels: Record<string, string>;
   firstOpened: string;
   health: Health | null;
+  settings: Settings;
 }
 
-const empty = (): StoredData => ({ schemaVersion: 1, days: {}, labels: {}, firstOpened: dayKey(Date.now()), health: null });
+const empty = (): StoredData => ({ schemaVersion: 1, days: {}, labels: {}, firstOpened: dayKey(Date.now()), health: null, settings: DEFAULT_SETTINGS });
 
 /**
  * Merge a fresh computation into saved history. A fresh result wins unless Android's records no
@@ -68,7 +78,7 @@ export async function load(): Promise<StoredData> {
     const { value } = await Preferences.get({ key: STORAGE_KEY });
     if (value) {
       const parsed = JSON.parse(value) as StoredData;
-      if (parsed && parsed.schemaVersion === 1 && parsed.days) state = { ...empty(), ...parsed };
+      if (parsed && parsed.schemaVersion === 1 && parsed.days) state = { ...empty(), ...parsed, settings: { ...DEFAULT_SETTINGS, ...parsed.settings } };
     }
   } catch {
     // corrupt or missing: start fresh (raw records will refill the last ~week)
@@ -80,6 +90,12 @@ export async function load(): Promise<StoredData> {
 
 async function save() {
   await Preferences.set({ key: STORAGE_KEY, value: JSON.stringify(state) });
+}
+
+export async function updateSettings(patch: Partial<Settings>) {
+  state = { ...state, settings: { ...state.settings, ...patch } };
+  emit();
+  await save();
 }
 
 let running: Promise<void> | null = null;

@@ -32,8 +32,10 @@ describe('summarize', () => {
       ev('10:00', EV.PAUSED, SNAP),
       ...lock('10:00'),
     ]).get('2026-12-20')!;
-    expect(d.apps[YT]).toEqual({ ms: 30 * MIN, opens: 1 });
-    expect(d.apps[SNAP]).toEqual({ ms: 29 * MIN, opens: 1 });
+    expect(d.apps[YT]).toMatchObject({ ms: 30 * MIN, opens: 1 });
+    // 09:00–09:30 = quarter slots 36 and 37, 15 minutes each
+    expect(d.apps[YT].q).toEqual({ 36: 15 * MIN, 37: 15 * MIN });
+    expect(d.apps[SNAP]).toMatchObject({ ms: 29 * MIN, opens: 1 });
     expect(d.apps[HOME]).toBeUndefined();
     expect(d.total).toBe(59 * MIN);
     expect(d.hourly[9]).toBe(59 * MIN);
@@ -78,7 +80,7 @@ describe('summarize', () => {
       ev('12:20', EV.PAUSED, SNAP, 'Chat'),
       ...lock('12:20'),
     ]).get('2026-12-20')!;
-    expect(d.apps[SNAP]).toEqual({ ms: 20 * MIN, opens: 1 });
+    expect(d.apps[SNAP]).toMatchObject({ ms: 20 * MIN, opens: 1 });
   });
 
   it('a missing pause ends when another app takes over (no double counting)', () => {
@@ -99,8 +101,10 @@ describe('summarize', () => {
     const b = days.get('2026-12-21')!;
     expect(a.apps[YT].ms).toBe(30 * MIN);
     expect(a.hourly[23]).toBe(30 * MIN);
-    expect(b.apps[YT]).toEqual({ ms: 30 * MIN, opens: 0 });
+    expect(b.apps[YT]).toMatchObject({ ms: 30 * MIN, opens: 0 });
     expect(b.hourly[0]).toBe(30 * MIN);
+    expect(a.apps[YT].q).toEqual({ 94: 15 * MIN, 95: 15 * MIN });
+    expect(b.apps[YT].q).toEqual({ 0: 15 * MIN, 1: 15 * MIN });
     expect(b.complete).toBe(false);
   });
 
