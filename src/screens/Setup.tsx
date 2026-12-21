@@ -12,7 +12,7 @@ export function Setup({ onCheck }: { onCheck: () => void }) {
         <ol className="steps">
           <li>Tap the button below.</li>
           <li>
-            Find <b>Screen Time</b> and switch <b>Permit usage access</b> on.
+            Find <b>Power Down</b> and switch <b>Permit usage access</b> on.
           </li>
           <li>Come back here. It loads by itself.</li>
         </ol>

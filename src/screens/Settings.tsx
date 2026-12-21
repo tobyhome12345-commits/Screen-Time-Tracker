@@ -120,7 +120,7 @@ export function Settings({ openHealth }: { openHealth: () => void }) {
             <ShieldCheck size={18} /> Data check
           </button>
         </section>
-        <p className="foot-note">Screen Time · everything stays on your phone</p>
+        <p className="foot-note">Power Down · everything stays on your phone</p>
       </div>
     </>
   );

@@ -1,4 +1,4 @@
-# 📱 Screen Time Tracker
+# 🔌 Power Down
 
 Tracks your Android screen time **reliably**, straight from Android's own usage records (the same data Digital Wellbeing uses). Offline, no accounts, nothing leaves your phone.
 
@@ -8,15 +8,17 @@ Tracks your Android screen time **reliably**, straight from Android's own usage 
 
 **Forever download link (always the newest version):**
 
-### 👉 https://github.com/tobyhome12345-commits/Screen-Time-Tracker/releases/latest/download/ScreenTime.apk
+### 👉 https://github.com/tobyhome12345-commits/Screen-Time-Tracker/releases/latest/download/PowerDown.apk
 
-1. Open the link on your phone and let `ScreenTime.apk` download.
+1. Open the link on your phone and let `PowerDown.apk` download.
 2. Open the download and tap **Install** (allow installs from this source if Android asks; if Play Protect pops up, tap **More details → Install anyway**).
-3. Open **Screen Time** and tap **Open Usage access settings**, then switch on **Permit usage access** for Screen Time.
+3. Open **Power Down** and tap **Open Usage access settings**, then switch on **Permit usage access** for Power Down.
    - Greyed out or "Restricted setting"? Open the app's **App info → ⋮ → Allow restricted settings**, then try again.
 4. Come back to the app. Your screen time loads straight away (Android already has about a week of history).
 
 To update: open the same link again and tap **Update**. Your saved history stays.
+
+(The app used to be called **Screen Time**. It's the same app underneath, so old installs update normally and the old `ScreenTime.apk` link still works.)
 
 ## ✅ What it does
 

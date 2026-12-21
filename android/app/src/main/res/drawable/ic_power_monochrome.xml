@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Themed (one-colour) launcher icon: the power symbol. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <path android:strokeColor="#FFFFFFFF" android:strokeWidth="6.48" android:pathData="M44.28,42.12 A17.28,17.28 0 1,0 63.72,42.12" />
+    <path android:fillColor="#FFFFFFFF" android:pathData="M50.76,31.68 H57.24 V53.28 H50.76 Z" />
+</vector>

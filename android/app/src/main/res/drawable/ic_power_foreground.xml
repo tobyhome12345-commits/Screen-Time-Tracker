@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Power Down launcher icon: a glowing orange power symbol. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <path android:strokeWidth="6.48" android:pathData="M44.28,42.12 A17.28,17.28 0 1,0 63.72,42.12">
+        <aapt:attr name="android:strokeColor">
+            <gradient android:type="linear" android:startX="32" android:startY="29" android:endX="76" android:endY="79"
+                android:startColor="#FFFFB45C" android:endColor="#FFEA580C" />
+        </aapt:attr>
+    </path>
+    <path android:pathData="M50.76,31.68 H57.24 V53.28 H50.76 Z">
+        <aapt:attr name="android:fillColor">
+            <gradient android:type="linear" android:startX="32" android:startY="29" android:endX="76" android:endY="79"
+                android:startColor="#FFFFB45C" android:endColor="#FFEA580C" />
+        </aapt:attr>
+    </path>
+</vector>

@@ -1,13 +1,11 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!-- Launcher icon (source of truth for the PNGs): the screen-time gauge on Get Moving orange. 108x108 adaptive grid. -->
+<!-- Power Down launcher icon (source of truth for the PNGs): orange power symbol on black. 108x108 adaptive grid. -->
 <svg xmlns="http://www.w3.org/2000/svg" width="108" height="108" viewBox="0 0 108 108">
-  <defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F97316"/><stop offset="1" stop-color="#EA580C"/></linearGradient></defs>
-  <rect width="108" height="108" fill="url(#g)"/>
-  <line x1="42.0" y1="63.0" x2="29.0" y2="63.0" stroke="#FFFFFF" stroke-opacity="1" stroke-width="6.5" stroke-linecap="round"/>
-  <line x1="43.61" y1="57.0" x2="32.35" y2="50.5" stroke="#FFFFFF" stroke-opacity="1" stroke-width="6.5" stroke-linecap="round"/>
-  <line x1="48.0" y1="52.61" x2="41.5" y2="41.35" stroke="#FFFFFF" stroke-opacity="1" stroke-width="6.5" stroke-linecap="round"/>
-  <line x1="54.0" y1="51.0" x2="54.0" y2="38.0" stroke="#FFFFFF" stroke-opacity="1" stroke-width="6.5" stroke-linecap="round"/>
-  <line x1="60.0" y1="52.61" x2="66.5" y2="41.35" stroke="#FFFFFF" stroke-opacity="0.4" stroke-width="6.5" stroke-linecap="round"/>
-  <line x1="64.39" y1="57.0" x2="75.65" y2="50.5" stroke="#FFFFFF" stroke-opacity="0.4" stroke-width="6.5" stroke-linecap="round"/>
-  <line x1="66.0" y1="63.0" x2="79.0" y2="63.0" stroke="#FFFFFF" stroke-opacity="0.4" stroke-width="6.5" stroke-linecap="round"/>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#262629"/><stop offset="1" stop-color="#0B0B0C"/></linearGradient>
+    <linearGradient id="fg" gradientUnits="userSpaceOnUse" x1="32" y1="29" x2="76" y2="79"><stop offset="0" stop-color="#FFB45C"/><stop offset="1" stop-color="#EA580C"/></linearGradient>
+  </defs>
+  <rect width="108" height="108" fill="url(#bg)"/>
+  <path d="M44.28,42.12 A17.28,17.28 0 1,0 63.72,42.12" fill="none" stroke="url(#fg)" stroke-width="6.48"/>
+  <path d="M50.76,31.68 H57.24 V53.28 H50.76 Z" fill="url(#fg)"/>
 </svg>

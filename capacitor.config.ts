@@ -3,7 +3,7 @@ import type { CapacitorConfig } from '@capacitor/cli';
 const config: CapacitorConfig = {
   // Never change appId: Android treats a different ID as a different app.
   appId: 'com.screentimetracker.app',
-  appName: 'Screen Time',
+  appName: 'Power Down',
   webDir: 'dist',
   android: {
     allowMixedContent: false,

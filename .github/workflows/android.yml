@@ -2,7 +2,7 @@ name: Build Android APK
 
 # Every push (any branch) builds a signed APK and publishes it as the "latest" GitHub Release.
 # Stable download link:
-#   https://github.com/tobyhome12345-commits/Screen-Time-Tracker/releases/latest/download/ScreenTime.apk
+#   https://github.com/tobyhome12345-commits/Screen-Time-Tracker/releases/latest/download/PowerDown.apk
 on:
   push:
   workflow_dispatch:
@@ -47,7 +47,7 @@ jobs:
           NAME="0.1.${{ github.run_number }}"
           echo "code=$CODE" >> "$GITHUB_OUTPUT"
           echo "name=$NAME" >> "$GITHUB_OUTPUT"
-          echo "Building Screen Time $NAME (versionCode $CODE)"
+          echo "Building Power Down $NAME (versionCode $CODE)"
 
       - name: Install dependencies
         run: npm ci
@@ -78,29 +78,33 @@ jobs:
           "$APKSIGNER" verify --print-certs "$APK" | tee signature.txt
           # The signing certificate must never change, or updates stop installing over the old app.
           grep -q "CN=Screen Time Tracker" signature.txt
+          cp "$APK" PowerDown.apk
+          # Same app under its old file name, so download links from before the rename keep working.
           cp "$APK" ScreenTime.apk
-          ls -lh ScreenTime.apk
+          ls -lh PowerDown.apk
 
       - name: Upload build artifact
         uses: actions/upload-artifact@v7
         with:
-          name: ScreenTime-${{ steps.ver.outputs.name }}
-          path: ScreenTime.apk
+          name: PowerDown-${{ steps.ver.outputs.name }}
+          path: PowerDown.apk
           retention-days: 14
 
       - name: Publish GitHub Release
         uses: softprops/action-gh-release@v3
         with:
           tag_name: v${{ steps.ver.outputs.name }}
-          name: Screen Time ${{ steps.ver.outputs.name }}
+          name: Power Down ${{ steps.ver.outputs.name }}
           target_commitish: ${{ github.sha }}
           make_latest: 'true'
-          files: ScreenTime.apk
+          files: |
+            PowerDown.apk
+            ScreenTime.apk
           body: |
-            📱 **Screen Time ${{ steps.ver.outputs.name }}**
+            🔌 **Power Down ${{ steps.ver.outputs.name }}**
 
-            **Install on Android:** tap `ScreenTime.apk` below (or use the forever link
-            https://github.com/${{ github.repository }}/releases/latest/download/ScreenTime.apk),
+            **Install on Android:** tap `PowerDown.apk` below (or use the forever link
+            https://github.com/${{ github.repository }}/releases/latest/download/PowerDown.apk),
             then open the download and tap **Install** / **Update**. Your data is kept.
 
             Built from `${{ github.ref_name }}` @ ${{ github.sha }}

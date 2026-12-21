@@ -2,7 +2,7 @@
   "name": "screen-time-tracker",
   "private": true,
   "version": "0.1.0",
-  "description": "Screen Time Tracker – reliable Android screen time from the phone's own usage records. Offline, built with Capacitor.",
+  "description": "Power Down – reliable Android screen time from the phone's own usage records. Offline, built with Capacitor.",
   "type": "module",
   "scripts": {
     "dev": "vite",
