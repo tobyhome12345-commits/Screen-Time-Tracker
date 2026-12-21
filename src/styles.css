@@ -2038,3 +2038,16 @@ body:has(.bg-glow) {
 .columns .ref {
   pointer-events: none;
 }
+
+/* Gauge text scales with the gauge itself, so it always stays clear of the ticks */
+.gauge {
+  container-type: inline-size;
+}
+.gauge .hero-total {
+  font-size: 14.5cqw;
+  white-space: nowrap;
+}
+.gauge .hero-sub {
+  font-size: min(14px, 4.3cqw);
+  white-space: nowrap;
+}
