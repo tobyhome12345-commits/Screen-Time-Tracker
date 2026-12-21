@@ -2,7 +2,7 @@
 
 Tracks your Android screen time **reliably**, straight from Android's own usage records (the same data Digital Wellbeing uses). Offline, no accounts, nothing leaves your phone.
 
-> Sunny "golden hour" theme (follows your phone's light/dark mode). Streaks come next.
+> Sunny "golden hour" theme (follows your phone's light/dark mode), with streaks 🔥.
 
 ## 📲 Install on Android
 
@@ -25,6 +25,7 @@ To update: open the same link again and tap **Update**. Your saved history stays
   - **By hour**: stacked bars showing which apps you used each hour (tap a bar for details).
   - **Where it went**: **bubbles** (one bubble per app, sized by time) or a **donut**.
   - Every app with its time and number of opens.
+- **Streaks 🔥:** days in a row under your daily limit. Today counts while you're still under; going over starts a fresh streak tomorrow. A streak card on Today shows the last 7 days; the Streaks tab has your best streak, a month calendar (streak days join into bars), and milestones (3, 7, 14, 30, 60, 100, 365 days). Changing your limit only counts from that day on, so past days are never re-judged.
 - **Trends (7 or 30 days):** daily average and how it compares with the period before, days under your limit, a stacked bar per day with average and limit lines, top apps per day with their change, and average time per section.
 - **Settings:** daily limit, time sections, and **Data check** (exactly what was read from Android, plus how to compare with Digital Wellbeing).
 - Every day is saved in the app, so history outlasts Android's own ~1 week of detailed records (just open the app at least once a week).
@@ -38,7 +39,7 @@ To update: open the same link again and tap **Update**. Your saved history stays
 - Moving between screens inside one app counts as one open, not several.
 - Days are split at midnight and time is recorded per 15 minutes (for time sections), correctly on the days the clocks change.
 
-All of this lives in `src/tracking/engine.ts` (sections in `src/tracking/sections.ts`) and is covered by unit tests (`npm test`).
+All of this lives in `src/tracking/engine.ts` (sections in `src/tracking/sections.ts`, streaks in `src/tracking/streaks.ts`) and is covered by unit tests (`npm test`).
 
 ## 🛠 How it's built
 

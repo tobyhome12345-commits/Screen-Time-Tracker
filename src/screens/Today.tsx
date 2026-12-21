@@ -1,9 +1,11 @@
 import { useMemo, useState } from 'react';
-import { ChevronDown, ChevronLeft, ChevronRight, Clock, LayoutGrid, Sunrise, TriangleAlert, Unlock } from 'lucide-react';
+import { ChevronDown, ChevronLeft, ChevronRight, Clock, Flame, LayoutGrid, Sunrise, TriangleAlert, Unlock } from 'lucide-react';
 import { useData, type StoredData } from '../data/store';
 import { addDays, fmtDur, startOfDay, topApps, dayKey, type DaySummary } from '../tracking/engine';
 import { fmtClock, sectionAt, sectionUsage } from '../tracking/sections';
-import { OTHER, colorsFor, useRanking, withOther } from '../ui/colors';
+import { OTHER, colorsFor, useRanking, useStreaks, withOther } from '../ui/colors';
+import { limitOn, nextMilestone } from '../tracking/streaks';
+import { streakMessage } from './Streaks';
 import { AppIcon, Bubbles, Donut, Gauge, Legend, StackedColumns, nameOf, type Column } from '../ui/charts';
 
 const fmtTime = (ts: number) => new Date(ts).toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' });
@@ -14,7 +16,7 @@ function greeting() {
   return h < 5 ? 'Up late? 🌙' : h < 12 ? 'Good morning ☀️' : h < 18 ? 'Good afternoon 👋' : 'Good evening 🌆';
 }
 
-export function Today({ dayTs, setDayTs }: { dayTs: number; setDayTs: (ts: number) => void }) {
+export function Today({ dayTs, setDayTs, openStreaks }: { dayTs: number; setDayTs: (ts: number) => void; openStreaks: () => void }) {
   const data = useData();
   const today = startOfDay(Date.now());
   const day = data.days[dayKey(dayTs)];
@@ -52,16 +54,17 @@ export function Today({ dayTs, setDayTs }: { dayTs: number; setDayTs: (ts: numbe
           <p className="muted">Android only keeps about a week of detail. This app saves every day from when it was installed.</p>
         </section>
       ) : (
-        <DayView day={day} data={data} isToday={isToday} />
+        <DayView day={day} data={data} isToday={isToday} openStreaks={openStreaks} />
       )}
     </>
   );
 }
 
-function DayView({ day, data, isToday }: { day: DaySummary; data: StoredData; isToday: boolean }) {
+function DayView({ day, data, isToday, openStreaks }: { day: DaySummary; data: StoredData; isToday: boolean; openStreaks: () => void }) {
   const ranking = useRanking(data);
   const apps = useMemo(() => topApps(day).map(([p, u]) => [p, u.ms] as [string, number]), [day]);
-  const limit = data.settings.limitMin * 60_000;
+  const limitMin = limitOn(day.key, data.settings.limitHistory, data.settings.limitMin);
+  const limit = limitMin * 60_000;
   const over = day.total - limit;
 
   return (
@@ -88,6 +91,8 @@ function DayView({ day, data, isToday }: { day: DaySummary; data: StoredData; is
         {!day.covered && <p className="hero-note">Android had already cleared some records for this day, so it may read a bit low.</p>}
       </section>
 
+      {isToday && <StreakCard data={data} used={day.total} limitMin={limitMin} onOpen={openStreaks} />}
+
       <div className="tiles">
         <Tile icon={<Unlock size={18} />} tone="t1" label="Unlocks" value={String(day.unlocks)} />
         <Tile icon={<Sunrise size={18} />} tone="t2" label="First unlock" value={day.firstUnlock ? fmtTime(day.firstUnlock) : '–'} />
@@ -104,6 +109,41 @@ function DayView({ day, data, isToday }: { day: DaySummary; data: StoredData; is
         </>
       )}
     </div>
+  );
+}
+
+function StreakCard({ data, used, limitMin, onOpen }: { data: StoredData; used: number; limitMin: number; onOpen: () => void }) {
+  const st = useStreaks(data);
+  const today = startOfDay(Date.now());
+  const week = Array.from({ length: 7 }, (_, i) => addDays(today, i - 6));
+  const next = nextMilestone(st.current);
+  return (
+    <button className={`card streak-card${st.todayOver ? ' cold' : ''}`} onClick={onOpen} aria-label={`${st.current} day streak. Open streaks`}>
+      <span className="streak-card-top">
+        <span className="flame-chip" aria-hidden>
+          <Flame size={26} strokeWidth={2.3} />
+        </span>
+        <span className="streak-card-main">
+          <b className="tnum">
+            {st.current} day streak
+            {next && !st.todayOver && <span className="streak-card-next"> · {next.days - st.current} to {next.emoji}</span>}
+          </b>
+          <span>{streakMessage(st, limitMin, used)}</span>
+        </span>
+        <ChevronRight size={20} className="streak-card-chev" />
+      </span>
+      <span className="week-dots">
+        {week.map((ts) => {
+          const s = st.status.get(dayKey(ts)) ?? 'none';
+          return (
+            <span key={ts} className={`wd ${s}${ts === today ? ' today' : ''}`}>
+              <span className="wd-dot">{s === 'under' || s === 'live' ? <Flame size={14} strokeWidth={2.5} /> : s === 'over' || s === 'live-over' ? '×' : ''}</span>
+              <span className="wd-day">{new Date(ts).toLocaleDateString(undefined, { weekday: 'narrow' })}</span>
+            </span>
+          );
+        })}
+      </span>
+    </button>
   );
 }
 

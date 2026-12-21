@@ -3,6 +3,7 @@ import { ArrowDownRight, ArrowUpRight, CalendarDays } from 'lucide-react';
 import { useData, type StoredData } from '../data/store';
 import { addDays, dayKey, fmtDur, startOfDay, type DaySummary } from '../tracking/engine';
 import { sectionUsage } from '../tracking/sections';
+import { limitOn } from '../tracking/streaks';
 import { OTHER, colorsFor, useRanking } from '../ui/colors';
 import { StackedColumns, nameOf, type Column } from '../ui/charts';
 import { Breakdown } from './Today';
@@ -61,7 +62,7 @@ export function Trends({ openDay }: { openDay: (ts: number) => void }) {
       };
     });
     const limit = data.settings.limitMin * 60_000;
-    const under = finished.filter((d) => d.day!.total <= limit).length;
+    const under = finished.filter((d) => d.day!.total <= limitOn(d.day!.key, data.settings.limitHistory, data.settings.limitMin) * 60_000).length;
     const unlocks = finished.length ? Math.round(finished.reduce((s, d) => s + d.day!.unlocks, 0) / finished.length) : 0;
     const lowest = finished.length ? finished.reduce((a, b) => (b.day!.total < a.day!.total ? b : a)) : null;
     // Average per time section (over finished days)

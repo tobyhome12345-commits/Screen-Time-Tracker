@@ -3,6 +3,7 @@ import { Preferences } from '@capacitor/preferences';
 import { UsageStats, decode, type AppInfo } from '../native/usage';
 import { addDays, dayKey, startOfDay, summarize, type DaySummary } from '../tracking/engine';
 import { DEFAULT_SECTIONS, type Section } from '../tracking/sections';
+import { withLimitChange, type LimitChange } from '../tracking/streaks';
 
 /* Saved history. Android only keeps its raw usage records for about a week, so every finished
    day is summarised and stored here; that's what streaks and long-term stats will build on. */
@@ -27,9 +28,11 @@ export interface Settings {
   /** Daily screen time limit in minutes (what the gauge measures against) */
   limitMin: number;
   sections: Section[];
+  /** When the limit was changed, so past days keep the limit they had (for streaks) */
+  limitHistory: LimitChange[];
 }
 
-export const DEFAULT_SETTINGS: Settings = { limitMin: 4 * 60, sections: DEFAULT_SECTIONS };
+export const DEFAULT_SETTINGS: Settings = { limitMin: 4 * 60, sections: DEFAULT_SECTIONS, limitHistory: [] };
 
 export interface StoredData {
   schemaVersion: 1;
@@ -93,7 +96,11 @@ async function save() {
 }
 
 export async function updateSettings(patch: Partial<Settings>) {
-  state = { ...state, settings: { ...state.settings, ...patch } };
+  const old = state.settings;
+  if (patch.limitMin !== undefined && patch.limitMin !== old.limitMin) {
+    patch = { ...patch, limitHistory: withLimitChange(old.limitHistory, old.limitMin, patch.limitMin, dayKey(Date.now())) };
+  }
+  state = { ...state, settings: { ...old, ...patch } };
   emit();
   await save();
 }

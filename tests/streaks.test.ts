@@ -1,0 +1,112 @@
+import { describe, expect, it } from 'vitest';
+import { computeStreaks, limitOn, nextMilestone, withLimitChange } from '../src/tracking/streaks';
+import type { DaySummary } from '../src/tracking/engine';
+
+const H = 3600_000;
+const NOW = new Date('2026-12-21T15:00:00').getTime();
+
+const day = (key: string, hours: number, complete = true): DaySummary => ({
+  key,
+  total: hours * H,
+  apps: {},
+  unlocks: 0,
+  firstUnlock: null,
+  hourly: Array(24).fill(0),
+  complete,
+  covered: true,
+  computedAt: 0,
+});
+
+const days = (list: [string, number][]) => Object.fromEntries(list.map(([k, h]) => [k, day(k, h, k !== '2026-12-21')]));
+
+describe('streaks (limit 4h)', () => {
+  it('counts days in a row under the limit, including today while it is still under', () => {
+    const st = computeStreaks(
+      days([
+        ['2026-12-16', 5],
+        ['2026-12-17', 3],
+        ['2026-12-18', 2],
+        ['2026-12-19', 4], // exactly on the limit still counts
+        ['2026-12-20', 1],
+        ['2026-12-21', 2],
+      ]),
+      [],
+      240,
+      NOW,
+    );
+    expect(st.current).toBe(5);
+    expect(st.todayCounts).toBe(true);
+    expect(st.best).toBe(5);
+    expect(st.status.get('2026-12-16')).toBe('over');
+    expect(st.status.get('2026-12-21')).toBe('live');
+  });
+
+  it('going over today breaks it, but best keeps the old run', () => {
+    const st = computeStreaks(
+      days([
+        ['2026-12-18', 2],
+        ['2026-12-19', 2],
+        ['2026-12-20', 2],
+        ['2026-12-21', 4.5],
+      ]),
+      [],
+      240,
+      NOW,
+    );
+    expect(st.current).toBe(0);
+    expect(st.todayOver).toBe(true);
+    expect(st.best).toBe(3);
+  });
+
+  it('a missing day breaks the streak', () => {
+    const st = computeStreaks(
+      days([
+        ['2026-12-17', 1],
+        ['2026-12-18', 1],
+        // 19th missing
+        ['2026-12-20', 1],
+        ['2026-12-21', 1],
+      ]),
+      [],
+      240,
+      NOW,
+    );
+    expect(st.status.get('2026-12-19')).toBe('none');
+    expect(st.current).toBe(2);
+    expect(st.best).toBe(2);
+  });
+
+  it('changing the limit only applies from that day on', () => {
+    // Limit was 2h, then changed to 4h on the 20th.
+    const history = withLimitChange([], 120, 240, '2026-12-20');
+    expect(limitOn('2026-12-19', history, 240)).toBe(120);
+    expect(limitOn('2026-12-20', history, 240)).toBe(240);
+    const st = computeStreaks(
+      days([
+        ['2026-12-19', 3], // over the 2h limit it had then
+        ['2026-12-20', 3],
+        ['2026-12-21', 3],
+      ]),
+      history,
+      240,
+      NOW,
+    );
+    expect(st.status.get('2026-12-19')).toBe('over');
+    expect(st.current).toBe(2);
+  });
+
+  it('changing the limit twice in a day keeps just the last one', () => {
+    let h = withLimitChange([], 240, 180, '2026-12-21');
+    h = withLimitChange(h, 180, 120, '2026-12-21');
+    expect(h).toEqual([
+      { from: '', limitMin: 240 },
+      { from: '2026-12-21', limitMin: 120 },
+    ]);
+  });
+
+  it('next milestone', () => {
+    expect(nextMilestone(0)?.days).toBe(3);
+    expect(nextMilestone(7)?.days).toBe(14);
+    expect(nextMilestone(400)).toBeNull();
+  });
+});

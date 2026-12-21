@@ -48,6 +48,10 @@
   --safe-bottom: var(--safe-area-inset-bottom, env(safe-area-inset-bottom, 0px));
   --dock-h: 72px;
   --now-bg: rgba(255, 214, 70, 0.3);
+  --streak: #ffc533;
+  --streak-ink: #2b1d05;
+  --flame-1: #ff9f1a;
+  --flame-2: #f2541b;
 }
 @media (prefers-color-scheme: dark) {
   :root {
@@ -66,6 +70,8 @@
     --dock: #2a241c;
     --dock-text: #9c8f7b;
     --now-bg: rgba(255, 210, 63, 0.11);
+    --streak: #e8a917;
+    --streak-ink: #1d1404;
     --bad: #ff7a6b;
     --good: #4ade80;
     --shadow: 0 1px 2px rgba(0, 0, 0, 0.3), 0 10px 30px -10px rgba(0, 0, 0, 0.5);
@@ -1210,4 +1216,337 @@ body:has(.bg-glow) {
 .err {
   color: var(--bad);
   font-weight: 600;
+}
+
+/* ───── Streaks ───── */
+.flame {
+  color: var(--flame-2);
+  fill: var(--flame-1);
+  filter: drop-shadow(0 6px 14px rgba(242, 84, 27, 0.45));
+  animation: flicker 2.4s ease-in-out infinite;
+  transform-origin: 50% 90%;
+}
+@keyframes flicker {
+  0%,
+  100% {
+    transform: scale(1) rotate(-2deg);
+  }
+  50% {
+    transform: scale(1.06, 1.1) rotate(2deg);
+  }
+}
+.cold .flame,
+.cold .flame-chip {
+  filter: grayscale(1);
+  opacity: 0.55;
+  animation: none;
+}
+.streak-hero {
+  padding: 22px 20px 20px;
+}
+.streak-big {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.flame-wrap {
+  width: 88px;
+  height: 88px;
+  border-radius: 28px;
+  display: grid;
+  place-items: center;
+  background: rgba(255, 255, 255, 0.5);
+  flex: none;
+}
+.streak-num {
+  display: block;
+  font-size: 64px;
+  font-weight: 700;
+  letter-spacing: -0.04em;
+  line-height: 0.95;
+}
+.streak-unit {
+  font-size: 18px;
+  font-weight: 600;
+}
+.streak-msg {
+  margin: 14px 0 0;
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--hero-text-2);
+}
+.streak-next {
+  margin-top: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 14px;
+  font-weight: 600;
+}
+.streak-next-bar {
+  height: 10px;
+  border-radius: 999px;
+  background: rgba(58, 42, 18, 0.14);
+  overflow: hidden;
+}
+.streak-next-bar span {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background: var(--tick-on);
+}
+
+/* Card on Today */
+.streak-card {
+  width: 100%;
+  text-align: left;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.streak-card-top {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.flame-chip {
+  width: 48px;
+  height: 48px;
+  border-radius: 16px;
+  display: grid;
+  place-items: center;
+  flex: none;
+  color: #fff;
+  background: linear-gradient(160deg, var(--flame-1), var(--flame-2));
+  box-shadow: 0 8px 18px -6px rgba(242, 84, 27, 0.6);
+}
+.streak-card-main {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.streak-card-main b {
+  font-size: 19px;
+  font-weight: 700;
+}
+.streak-card-next {
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--text-3);
+}
+.streak-card-main > span {
+  font-size: 13px;
+  color: var(--text-2);
+}
+.streak-card-chev {
+  color: var(--text-3);
+  flex: none;
+}
+.week-dots {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 4px;
+}
+.wd {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+.wd-dot {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: var(--surface-2);
+  color: var(--text-3);
+  font-weight: 700;
+  font-size: 16px;
+}
+.wd.under .wd-dot,
+.wd.live .wd-dot {
+  background: var(--streak);
+  color: var(--streak-ink);
+}
+.wd.over .wd-dot,
+.wd.live-over .wd-dot {
+  background: color-mix(in oklab, var(--bad) 16%, var(--surface));
+  color: var(--bad);
+}
+.wd.today .wd-dot {
+  box-shadow:
+    0 0 0 2px var(--surface),
+    0 0 0 4px var(--ink);
+}
+.wd.live .wd-dot {
+  background: color-mix(in oklab, var(--streak) 55%, var(--surface));
+}
+.wd-day {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--text-3);
+}
+.wd.today .wd-day {
+  color: var(--text);
+  font-weight: 700;
+}
+
+/* Calendar */
+.cal {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  row-gap: 6px;
+}
+.cal-dow {
+  text-align: center;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-3);
+  padding-bottom: 4px;
+}
+.cal-day {
+  position: relative;
+  height: 40px;
+  display: grid;
+  place-items: center;
+  font-size: 15px;
+  font-weight: 500;
+}
+.cal-day .num {
+  position: relative;
+  z-index: 1;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+}
+.cal-day .band {
+  position: absolute;
+  top: 2px;
+  bottom: 2px;
+  left: calc(50% - 18px);
+  right: calc(50% - 18px);
+  border-radius: 999px;
+  background: var(--streak);
+}
+.cal-day.jl .band {
+  left: 0;
+  border-top-left-radius: 0;
+  border-bottom-left-radius: 0;
+}
+.cal-day.jr .band {
+  right: 0;
+  border-top-right-radius: 0;
+  border-bottom-right-radius: 0;
+}
+.cal-day.under .num,
+.cal-day.live .num {
+  color: var(--streak-ink);
+  font-weight: 700;
+}
+.cal-day.live .band {
+  background: color-mix(in oklab, var(--streak) 55%, var(--surface));
+}
+.cal-day.over .num,
+.cal-day.live-over .num {
+  color: var(--bad);
+  font-weight: 600;
+}
+.cal-day .x {
+  position: absolute;
+  bottom: 1px;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--bad);
+}
+.cal-day.none .num,
+.cal-day.future .num {
+  color: var(--text-3);
+  opacity: 0.6;
+}
+.cal-day.today .num {
+  box-shadow: 0 0 0 2px var(--ink);
+}
+.cal-key {
+  margin-top: 14px;
+}
+.swatch.dot-over {
+  border-radius: 50%;
+  width: 7px;
+  height: 7px;
+  background: var(--bad);
+  margin: 0 1.5px;
+}
+.swatch.ring {
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 2px var(--ink);
+}
+
+/* Milestones */
+.milestones {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.milestones li {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 9px 0;
+  opacity: 0.55;
+}
+.milestones li + li {
+  border-top: 1px solid var(--border);
+}
+.milestones li.got,
+.milestones li.next {
+  opacity: 1;
+}
+.ms-emoji {
+  width: 44px;
+  height: 44px;
+  border-radius: 14px;
+  display: grid;
+  place-items: center;
+  font-size: 22px;
+  background: var(--surface-2);
+  color: var(--text-3);
+  flex: none;
+}
+.got .ms-emoji {
+  background: var(--streak);
+}
+.next .ms-emoji {
+  box-shadow: inset 0 0 0 2px var(--streak);
+}
+.ms-main {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+.ms-main b {
+  font-weight: 600;
+}
+.ms-main span {
+  font-size: 13px;
+  color: var(--text-3);
+}
+.ms-right {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-2);
+  flex: none;
+}
+.got .ms-right {
+  color: var(--good);
+}
+.dock {
+  width: min(400px, calc(100% - 32px));
+  padding: 0 6px;
 }

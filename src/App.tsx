@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { App as CapApp } from '@capacitor/app';
-import { BarChart3, Settings as SettingsIcon, Smartphone, TriangleAlert } from 'lucide-react';
+import { BarChart3, Flame, Settings as SettingsIcon, Smartphone, TriangleAlert } from 'lucide-react';
 import { UsageStats } from './native/usage';
 import { getData, load, refresh } from './data/store';
 import { startOfDay } from './tracking/engine';
@@ -9,12 +9,14 @@ import { Setup } from './screens/Setup';
 import { Today } from './screens/Today';
 import { Trends } from './screens/Trends';
 import { Settings } from './screens/Settings';
+import { Streaks } from './screens/Streaks';
 
 type Status = 'loading' | 'setup' | 'ready';
-type Tab = 'today' | 'trends' | 'settings';
+type Tab = 'today' | 'streaks' | 'trends' | 'settings';
 
 const TABS: { id: Tab; label: string; icon: typeof Smartphone }[] = [
   { id: 'today', label: 'Today', icon: Smartphone },
+  { id: 'streaks', label: 'Streaks', icon: Flame },
   { id: 'trends', label: 'Trends', icon: BarChart3 },
   { id: 'settings', label: 'Settings', icon: SettingsIcon },
 ];
@@ -80,7 +82,8 @@ export function App() {
             </span>
           </button>
         )}
-        {tab === 'today' && <Today dayTs={dayTs} setDayTs={setDayTs} />}
+        {tab === 'today' && <Today dayTs={dayTs} setDayTs={setDayTs} openStreaks={() => setTab('streaks')} />}
+        {tab === 'streaks' && <Streaks />}
         {tab === 'trends' && (
           <Trends
             openDay={(ts) => {
