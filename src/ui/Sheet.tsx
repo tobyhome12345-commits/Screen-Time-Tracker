@@ -10,21 +10,29 @@ export function closeTopSheet(): boolean {
   return !!top;
 }
 
-/** Slides up from the bottom. Pair with useLeaving so it can slide back down. */
-export function Sheet({ label, leaving, onClose, children }: { label: string; leaving: boolean; onClose: () => void; children: ReactNode }) {
+/** While `on`, Android's back button calls `onClose`. */
+export function useBackCloses(on: boolean, onClose: () => void) {
   const close = useRef(onClose);
   close.current = onClose;
   useEffect(() => {
-    if (leaving) return;
+    if (!on) return;
     const me = { close: () => close.current() };
     open.push(me);
     return () => void open.splice(open.indexOf(me), 1);
-  }, [leaving]);
+  }, [on]);
+}
+
+/** Slides up from the bottom. Pair with useLeaving so it can slide back down. */
+export function Sheet({ label, leaving, onClose, icon, children }: { label: string; icon?: ReactNode; leaving: boolean; onClose: () => void; children: ReactNode }) {
+  useBackCloses(!leaving, onClose);
   return createPortal(
     <>
       <div className={`scrim${leaving ? ' leaving' : ''}`} onClick={onClose} />
       <div className={`sheet${leaving ? ' leaving' : ''}`} role="dialog" aria-label={label} inert={leaving}>
-        <h2>{label}</h2>
+        <h2>
+          {icon}
+          {label}
+        </h2>
         {children}
       </div>
     </>,

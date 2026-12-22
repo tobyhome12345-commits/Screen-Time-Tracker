@@ -10,6 +10,8 @@ import { Today } from './screens/Today';
 import { Trends } from './screens/Trends';
 import { Settings } from './screens/Settings';
 import { Streaks } from './screens/Streaks';
+import { AppSheet } from './ui/AppSheet';
+import { OpenApp } from './ui/openApp';
 import { closeTopSheet } from './ui/Sheet';
 import { MilestoneWatch } from './ui/MilestoneWatch';
 import { useDirection, useLeaving, vars } from './ui/motion';
@@ -34,6 +36,11 @@ export function App() {
   const at = TABS.findIndex((t) => t.id === tab);
   const dir = useDirection(at);
   const sheet = useLeaving(health);
+  const [app, setApp] = useState<{ pkg: string; ts: number } | null>(null);
+  const appSheet = useLeaving(!!app);
+  const lastApp = useRef(app);
+  if (app) lastApp.current = app;
+  const openApp = useCallback((pkg: string) => setApp({ pkg, ts: tab === 'today' ? dayTs : startOfDay(Date.now()) }), [tab, dayTs]);
 
   const check = useCallback(async () => {
     await load();
@@ -84,7 +91,7 @@ export function App() {
     );
 
   return (
-    <>
+    <OpenApp.Provider value={openApp}>
       {glow}
       <main className="screen" ref={scroller}>
         {!granted && (
@@ -125,6 +132,7 @@ export function App() {
       </nav>
       {sheet.mounted && <HealthSheet leaving={sheet.leaving} onClose={() => setHealth(false)} />}
       <MilestoneWatch />
-    </>
+      {appSheet.mounted && lastApp.current && <AppSheet {...lastApp.current} leaving={appSheet.leaving} onClose={() => setApp(null)} />}
+    </OpenApp.Provider>
   );
 }

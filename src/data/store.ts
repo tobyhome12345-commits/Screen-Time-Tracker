@@ -32,9 +32,11 @@ export interface Settings {
   limitHistory: LimitChange[];
   /** Day keys marked as free days (no limit, streak paused) */
   freeDays: string[];
+  /** Package → its own daily limit in minutes (shown on Today; not part of the streak) */
+  appLimits: Record<string, number>;
 }
 
-export const DEFAULT_SETTINGS: Settings = { limitMin: 4 * 60, sections: DEFAULT_SECTIONS, limitHistory: [], freeDays: [] };
+export const DEFAULT_SETTINGS: Settings = { limitMin: 4 * 60, sections: DEFAULT_SECTIONS, limitHistory: [], freeDays: [], appLimits: {} };
 
 export interface StoredData {
   schemaVersion: 1;
@@ -112,6 +114,12 @@ export async function setFreeDay(key: string, on: boolean) {
   const rest = state.settings.freeDays.filter((k) => k !== key);
   if (on && !freeDaysLeft(rest, key)) return;
   await updateSettings({ freeDays: on ? [...rest, key].sort() : rest });
+}
+
+/** Give an app its own daily limit (0 removes it). */
+export async function setAppLimit(pkg: string, minutes: number) {
+  const { [pkg]: _, ...rest } = state.settings.appLimits;
+  await updateSettings({ appLimits: minutes > 0 ? { ...rest, [pkg]: minutes } : rest });
 }
 
 let running: Promise<void> | null = null;

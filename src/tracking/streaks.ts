@@ -19,7 +19,7 @@ export type DayStatus = 'under' | 'over' | 'none' | 'live' | 'live-over' | 'free
 export const FREE_DAYS_PER_WEEK = 2;
 
 /** Day key of the Monday that starts this day's week. */
-function weekOf(key: string): string {
+export function weekOf(key: string): string {
   const d = new Date(`${key}T00:00:00`);
   return dayKey(addDays(d.getTime(), -((d.getDay() + 6) % 7)));
 }

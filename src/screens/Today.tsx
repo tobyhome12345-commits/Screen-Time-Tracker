@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState } from 'react';
+import { useContext, useMemo, useRef, useState } from 'react';
 import { Car, ChevronDown, ChevronLeft, ChevronRight, Clock, Flame, LayoutGrid, Sunrise, TriangleAlert, Unlock } from 'lucide-react';
 import { useData, type StoredData } from '../data/store';
 import { addDays, fmtDur, startOfDay, topApps, dayKey, type DaySummary } from '../tracking/engine';
@@ -6,6 +6,10 @@ import { fmtClock, sectionAt, sectionUsage } from '../tracking/sections';
 import { OTHER, colorsFor, useRanking, useStreaks, withOther } from '../ui/colors';
 import { limitOn, nextMilestone } from '../tracking/streaks';
 import { CountUp, Reveal, Seg, useDirection, useFlip, vars } from '../ui/motion';
+import { AppLimitsCard } from '../ui/AppLimits';
+import { OpenApp } from '../ui/openApp';
+import { PaceCard } from '../ui/Pace';
+import { WrappedCard } from '../ui/Wrapped';
 import { FreeDayCard } from '../ui/FreeDay';
 import { streakMessage } from './Streaks';
 import { AppIcon, Bubbles, Donut, Gauge, Legend, StackedColumns, nameOf, type Column } from '../ui/charts';
@@ -123,6 +127,7 @@ function DayView({ day, data, isToday, dir, openStreaks }: { day: DaySummary; da
 
       {/* The gauge stays put and glides to the new day; everything below slides in from that side. */}
       <div key={day.key} className="stack" style={dir ? vars({ '--dx': `${dir * 44}px` }) : undefined}>
+        {isToday && <WrappedCard data={data} onlyNew />}
         {isToday && <StreakCard data={data} used={day.total} limitMin={limitMin} onOpen={openStreaks} />}
         <FreeDayCard dayKey={day.key} data={data} />
 
@@ -132,6 +137,8 @@ function DayView({ day, data, isToday, dir, openStreaks }: { day: DaySummary; da
           <Tile icon={<LayoutGrid size={18} />} tone="t3" label="Apps used" value={<CountUp value={apps.length} />} />
         </Reveal>
 
+        {isToday && <PaceCard day={day} data={data} limitMin={limitMin} free={free} />}
+        {isToday && <AppLimitsCard day={day} data={data} free={free} />}
         <Sections day={day} data={data} isToday={isToday} />
 
         {apps.length > 0 && (
@@ -400,30 +407,33 @@ function AppList({ day, ranking }: { day: DaySummary; ranking: string[] }) {
     ranking,
   );
   const max = apps[0][1].ms;
+  const openApp = useContext(OpenApp);
   const list = useRef<HTMLUListElement>(null);
   useFlip(list);
   return (
     <Reveal className="card">
       <div className="card-head">
         <h2 className="section-title">All apps</h2>
-        <span className="card-hint">{apps.length} used</span>
+        <span className="card-hint">Tap one for more</span>
       </div>
       <ul className="apps stagger" ref={list}>
         {apps.map(([pkg, u]) => (
-          <li key={pkg} data-flip={pkg} className="app">
-            <AppIcon pkg={pkg} size={40} />
-            <span className="app-main">
-              <span className="app-name">{nameOf(pkg)}</span>
-              <span className="app-bar">
-                <span style={{ width: `${(u.ms / max) * 100}%`, background: colors.get(pkg) ?? 'var(--c-other)' }} />
+          <li key={pkg} data-flip={pkg}>
+            <button className="app" onClick={() => openApp(pkg)}>
+              <AppIcon pkg={pkg} size={40} />
+              <span className="app-main">
+                <span className="app-name">{nameOf(pkg)}</span>
+                <span className="app-bar">
+                  <span style={{ width: `${(u.ms / max) * 100}%`, background: colors.get(pkg) ?? 'var(--c-other)' }} />
+                </span>
               </span>
-            </span>
-            <span className="app-time tnum">
-              {fmtDur(u.ms)}
-              <small>
-                {u.opens} {u.opens === 1 ? 'open' : 'opens'}
-              </small>
-            </span>
+              <span className="app-time tnum">
+                {fmtDur(u.ms)}
+                <small>
+                  {u.opens} {u.opens === 1 ? 'open' : 'opens'}
+                </small>
+              </span>
+            </button>
           </li>
         ))}
       </ul>

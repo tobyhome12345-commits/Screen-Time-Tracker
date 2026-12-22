@@ -1,8 +1,9 @@
-import { useMemo, useState, type ReactNode } from 'react';
+import { useContext, useMemo, useState, type ReactNode } from 'react';
 import { boing, useTween, vars } from './motion';
 import { iconFor, labelFor } from '../data/store';
 import { fmtDur } from '../tracking/engine';
 import { OTHER } from './colors';
+import { OpenApp } from './openApp';
 
 /* Hand-drawn SVG charts. Every chart labels its apps by name/icon as well as colour. */
 
@@ -230,16 +231,19 @@ export function Bubbles({ items, colors }: { items: [string, number][]; colors: 
 
 /** Colour key + numbers for donut/bubbles. */
 export function Legend({ items, colors, total, extra }: { items: [string, number][]; colors: Map<string, string>; total: number; extra?: (pkg: string) => ReactNode }) {
+  const openApp = useContext(OpenApp);
   return (
     <ul className="legend stagger">
       {items.map(([pkg, v]) => (
         <li key={pkg}>
-          <span className="swatch" style={{ background: colors.get(pkg) }} />
-          <AppIcon pkg={pkg} size={26} />
-          <span className="legend-name">{nameOf(pkg)}</span>
-          {extra?.(pkg)}
-          <span className="legend-val tnum">{fmtDur(v)}</span>
-          <span className="legend-pct tnum">{total ? Math.round((v / total) * 100) : 0}%</span>
+          <button disabled={pkg === OTHER} onClick={() => openApp(pkg)}>
+            <span className="swatch" style={{ background: colors.get(pkg) }} />
+            <AppIcon pkg={pkg} size={26} />
+            <span className="legend-name">{nameOf(pkg)}</span>
+            {extra?.(pkg)}
+            <span className="legend-val tnum">{fmtDur(v)}</span>
+            <span className="legend-pct tnum">{total ? Math.round((v / total) * 100) : 0}%</span>
+          </button>
         </li>
       ))}
     </ul>

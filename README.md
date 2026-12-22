@@ -28,6 +28,9 @@ To update: open the same link again and tap **Update**. Your saved history stays
   - **Where it went**: **bubbles** (one bubble per app, sized by time) or a **donut**.
   - Every app with its time and number of opens.
 - **Streaks 🔥:** days in a row under your daily limit. Today counts while you're still under; going over starts a fresh streak tomorrow. A streak card on Today shows the last 7 days; the Streaks tab has your best streak, a month calendar (streak days join into bars), and milestones (3, 7, 14, 30, 60, 100, 365 days). Changing your limit only counts from that day on, so past days are never re-judged.
+- **App pages:** tap any app to see that day, its last 7 days, how often you opened it, and give it its own daily limit. App limits show on Today; they don't block apps or affect your streak.
+- **Pace:** today's running total against your usual day (last two weeks, free days left out), and roughly where today will end up.
+- **Week Wrapped 🎁:** a story about last week, ready every Monday on Today and always on Trends.
 - **Free days 🚗:** road trip or big day out? Use up to 2 free days a week (Monday to Sunday) from the Today tab. There's no limit that day and your streak is paused: not broken, not added to. You can add one afterwards or undo it.
 - **Trends (7 or 30 days):** daily average and how it compares with the period before, days under your limit, a stacked bar per day with average and limit lines, top apps per day with their change, and average time per section.
 - **Settings:** daily limit, time sections, and **Data check** (exactly what was read from Android, plus how to compare with Digital Wellbeing).

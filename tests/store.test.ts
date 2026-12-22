@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from 'vitest';
 
 vi.mock('@capacitor/preferences', () => ({ Preferences: { get: async () => ({ value: null }), set: async () => {} } }));
 
-import { DEFAULT_SETTINGS, getData, mergeDays, setFreeDay, updateSettings } from '../src/data/store';
+import { DEFAULT_SETTINGS, getData, mergeDays, setAppLimit, setFreeDay, updateSettings } from '../src/data/store';
 import type { DaySummary } from '../src/tracking/engine';
 
 const day = (key: string, total: number, covered = true): DaySummary => ({
@@ -44,5 +44,18 @@ describe('setFreeDay', () => {
     await setFreeDay('2026-12-18', true);
     await setFreeDay('2026-12-21', true); // next week
     expect(getData().settings.freeDays).toEqual(['2026-12-16', '2026-12-18', '2026-12-21']);
+  });
+});
+
+describe('setAppLimit', () => {
+  it('sets, changes and removes one app without touching the others', async () => {
+    await updateSettings(DEFAULT_SETTINGS);
+    await setAppLimit('a', 30);
+    await setAppLimit('b', 60);
+    await setAppLimit('a', 45);
+    expect(getData().settings.appLimits).toEqual({ a: 45, b: 60 });
+    await setAppLimit('a', 0);
+    expect(getData().settings.appLimits).toEqual({ b: 60 });
+    expect(getData().settings.limitHistory).toEqual([]);
   });
 });

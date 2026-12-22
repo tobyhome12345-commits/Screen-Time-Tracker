@@ -7,6 +7,7 @@ import { limitOn } from '../tracking/streaks';
 import { OTHER, colorsFor, useRanking } from '../ui/colors';
 import { StackedColumns, nameOf, type Column } from '../ui/charts';
 import { CountUp, Reveal, Seg } from '../ui/motion';
+import { WrappedCard } from '../ui/Wrapped';
 import { Breakdown } from './Today';
 
 type Range = 7 | 30;
@@ -147,6 +148,8 @@ export function Trends({ openDay }: { openDay: (ts: number) => void }) {
             </span>
           )}
         </Reveal>
+
+        <WrappedCard data={data} />
 
         <Reveal as="div" className="tiles stagger">
           <div className="tile">
