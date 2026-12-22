@@ -2104,6 +2104,6 @@ body:has(.bg-glow) {
 }
 /* Times like "10:19 AM" fit on narrow phones too */
 .tile-value {
-  font-size: min(26px, 6.2vw);
+  font-size: min(26px, 5.7vw);
   white-space: nowrap;
 }
