@@ -4,6 +4,7 @@ import { useData } from '../data/store';
 import { addDays, dayKey, fmtDur, startOfDay } from '../tracking/engine';
 import { MILESTONES, limitOn, nextMilestone, type DayStatus, type Streaks as StreakInfo } from '../tracking/streaks';
 import { useStreaks } from '../ui/colors';
+import { Celebrate, CountUp, Reveal, Sparks, boing, useDirection, vars } from '../ui/motion';
 
 const STATUS_WORD: Record<DayStatus, string> = {
   under: 'under your limit',
@@ -25,6 +26,8 @@ export function streakMessage(st: StreakInfo, limitMin: number, usedToday: numbe
 export function Streaks() {
   const data = useData();
   const st = useStreaks(data);
+  const [burst, setBurst] = useState(0);
+  const [party, setParty] = useState<(typeof MILESTONES)[number] | null>(null);
   const today = startOfDay(Date.now());
   const todayDay = data.days[dayKey(today)];
   const next = nextMilestone(st.current);
@@ -41,13 +44,25 @@ export function Streaks() {
         </div>
       </header>
       <div className="stack">
-        <section className={`hero streak-hero${st.todayOver ? ' cold' : ''}`} aria-label="Current streak">
+        <Reveal className={`hero streak-hero${st.todayOver ? ' cold' : ''}`} aria-label="Current streak">
           <div className="streak-big">
-            <span className="flame-wrap" aria-hidden>
-              <Flame size={64} strokeWidth={2.2} className="flame" />
-            </span>
+            <button
+              className="flame-wrap"
+              aria-label="Fan the flame"
+              onClick={(e) => {
+                boing(e.currentTarget.firstElementChild!);
+                setBurst(burst + 1);
+              }}
+            >
+              <span className="flame-tap">
+                <Flame size={64} strokeWidth={2.2} className="flame" />
+              </span>
+              {!st.todayOver && st.current > 0 && <Sparks key={burst} />}
+            </button>
             <span>
-              <b className="streak-num tnum">{st.current}</b>
+              <b className="streak-num tnum">
+                <CountUp value={st.current} />
+              </b>
               <span className="streak-unit">day streak</span>
             </span>
           </div>
@@ -62,15 +77,17 @@ export function Streaks() {
               </span>
             </div>
           )}
-        </section>
+        </Reveal>
 
-        <div className="tiles">
+        <Reveal as="div" className="tiles stagger">
           <div className="tile">
             <span className="tile-icon t2">
               <Trophy size={18} />
             </span>
             <span className="tile-label">Best streak</span>
-            <b className="tile-value tnum">{st.best}</b>
+            <b className="tile-value tnum">
+              <CountUp value={st.best} />
+            </b>
             <span className="tile-foot">{st.best === 1 ? 'day' : 'days'}</span>
           </div>
           <div className="tile">
@@ -78,33 +95,43 @@ export function Streaks() {
               <Flame size={18} />
             </span>
             <span className="tile-label">Days under</span>
-            <b className="tile-value tnum">{under}</b>
+            <b className="tile-value tnum">
+              <CountUp value={under} />
+            </b>
             <span className="tile-foot">of {judged} finished</span>
           </div>
           <div className="tile">
             <span className="tile-icon t1">%</span>
             <span className="tile-label">Success</span>
-            <b className="tile-value tnum">{judged ? Math.round((under / judged) * 100) : 0}%</b>
+            <b className="tile-value tnum">
+              <CountUp value={judged ? (under / judged) * 100 : 0} />%
+            </b>
             <span className="tile-foot">of days</span>
           </div>
-        </div>
+        </Reveal>
 
         <StreakCalendar st={st} />
 
-        <section className="card">
+        <Reveal className="card">
           <div className="card-head">
             <h2 className="section-title">Milestones</h2>
             <span className="card-hint">best: {st.best} days</span>
           </div>
-          <ul className="milestones">
+          <ul className="milestones stagger">
             {MILESTONES.map((m) => {
               const got = st.best >= m.days;
               const isNext = !got && m === nextMilestone(st.best);
               return (
                 <li key={m.days} className={got ? 'got' : isNext ? 'next' : ''}>
-                  <span className="ms-emoji" aria-hidden>
-                    {got ? m.emoji : <Lock size={18} />}
-                  </span>
+                  {got ? (
+                    <button className="ms-emoji" aria-label={`Celebrate ${m.name} again`} onClick={() => setParty(m)}>
+                      {m.emoji}
+                    </button>
+                  ) : (
+                    <span className="ms-emoji" aria-hidden>
+                      <Lock size={18} />
+                    </span>
+                  )}
                   <span className="ms-main">
                     <b>{m.name}</b>
                     <span>{m.days} days in a row</span>
@@ -114,8 +141,9 @@ export function Streaks() {
               );
             })}
           </ul>
-        </section>
+        </Reveal>
         <p className="foot-note">Changing your limit only counts from that day on. Past days keep the limit they had.</p>
+        {party && <Celebrate emoji={party.emoji} title={party.name} onDone={() => setParty(null)} />}
       </div>
     </>
   );
@@ -125,6 +153,7 @@ function StreakCalendar({ st }: { st: StreakInfo }) {
   const data = useData();
   const now = new Date();
   const [offset, setOffset] = useState(0);
+  const dir = useDirection(offset);
   const first = new Date(now.getFullYear(), now.getMonth() + offset, 1).getTime();
   const daysIn = new Date(now.getFullYear(), now.getMonth() + offset + 1, 0).getDate();
   const lead = (new Date(first).getDay() + 6) % 7; // Monday first
@@ -135,9 +164,11 @@ function StreakCalendar({ st }: { st: StreakInfo }) {
   const cells = Array.from({ length: daysIn }, (_, i) => addDays(first, i));
 
   return (
-    <section className="card">
+    <Reveal className="card">
       <div className="card-head">
-        <h2 className="section-title">{new Date(first).toLocaleDateString(undefined, { month: 'long', year: 'numeric' })}</h2>
+        <h2 key={offset} className="section-title cal-title" style={vars({ '--dx': `${dir * 24}px` })}>
+          {new Date(first).toLocaleDateString(undefined, { month: 'long', year: 'numeric' })}
+        </h2>
         <div className="row">
           <button className="icon-btn sm" aria-label="Previous month" disabled={!canBack} onClick={() => setOffset(offset - 1)}>
             <ChevronLeft size={18} />
@@ -147,7 +178,7 @@ function StreakCalendar({ st }: { st: StreakInfo }) {
           </button>
         </div>
       </div>
-      <div className="cal">
+      <div key={offset} className="cal" style={vars({ '--dx': `${dir * 60}px` })}>
         {['M', 'T', 'W', 'T', 'F', 'S', 'S'].map((d, i) => (
           <span key={i} className="cal-dow">
             {d}
@@ -168,7 +199,13 @@ function StreakCalendar({ st }: { st: StreakInfo }) {
           const day = data.days[k];
           const label = `${new Date(ts).toLocaleDateString(undefined, { weekday: 'long', day: 'numeric', month: 'long' })}: ${s ? STATUS_WORD[s] : ts > today ? 'not yet' : 'no records'}${day ? `, ${fmtDur(day.total)} of ${fmtDur(limitOn(k, data.settings.limitHistory, data.settings.limitMin) * 60_000)}` : ''}`;
           return (
-            <span key={k} className={`cal-day ${s ?? (ts > today ? 'future' : 'none')}${joinL ? ' jl' : ''}${joinR ? ' jr' : ''}${ts === today ? ' today' : ''}`} aria-label={label} title={label}>
+            <span
+              key={k}
+              className={`cal-day ${s ?? (ts > today ? 'future' : 'none')}${joinL ? ' jl' : ''}${joinR ? ' jr' : ''}${ts === today ? ' today' : ''}`}
+              style={vars({ '--i': lead + new Date(ts).getDate() })}
+              aria-label={label}
+              title={label}
+            >
               {good && <span className="band" />}
               <span className="num tnum">{new Date(ts).getDate()}</span>
               {(s === 'over' || s === 'live-over') && <span className="x" aria-hidden />}
@@ -190,6 +227,6 @@ function StreakCalendar({ st }: { st: StreakInfo }) {
           Today
         </span>
       </div>
-    </section>
+    </Reveal>
   );
 }

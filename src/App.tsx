@@ -10,6 +10,8 @@ import { Today } from './screens/Today';
 import { Trends } from './screens/Trends';
 import { Settings } from './screens/Settings';
 import { Streaks } from './screens/Streaks';
+import { MilestoneWatch } from './ui/MilestoneWatch';
+import { useDirection, useLeaving, vars } from './ui/motion';
 
 type Status = 'loading' | 'setup' | 'ready';
 type Tab = 'today' | 'streaks' | 'trends' | 'settings';
@@ -28,6 +30,9 @@ export function App() {
   const [dayTs, setDayTs] = useState(() => startOfDay(Date.now()));
   const [health, setHealth] = useState(false);
   const scroller = useRef<HTMLElement>(null);
+  const at = TABS.findIndex((t) => t.id === tab);
+  const dir = useDirection(at);
+  const sheet = useLeaving(health);
 
   const check = useCallback(async () => {
     await load();
@@ -67,13 +72,13 @@ export function App() {
     scroller.current?.scrollTo({ top: 0 });
   }, [tab]);
 
-  const glow = <div className="bg-glow" aria-hidden />;
-  if (status === 'loading') return glow;
-  if (status === 'setup')
+  // The glow drifts a little with each tab.
+  const glow = <div className="bg-glow" style={vars({ '--at': at })} aria-hidden />;
+  if (status !== 'ready')
     return (
       <>
         {glow}
-        <Setup onCheck={check} />
+        {status === 'setup' && <Setup onCheck={check} />}
       </>
     );
 
@@ -89,21 +94,27 @@ export function App() {
             </span>
           </button>
         )}
-        {tab === 'today' && <Today dayTs={dayTs} setDayTs={setDayTs} openStreaks={() => setTab('streaks')} />}
-        {tab === 'streaks' && <Streaks />}
-        {tab === 'trends' && (
-          <Trends
-            openDay={(ts) => {
-              setDayTs(ts);
-              setTab('today');
-            }}
-          />
-        )}
-        {tab === 'settings' && <Settings openHealth={() => setHealth(true)} />}
+        {/* Each tab's cards slide in from the side its button is on. */}
+        <div className="tab" style={vars({ '--dx': `${dir * 44}px` })}>
+          {tab === 'today' && <Today dayTs={dayTs} setDayTs={setDayTs} openStreaks={() => setTab('streaks')} />}
+          {tab === 'streaks' && <Streaks />}
+          {tab === 'trends' && (
+            <Trends
+              openDay={(ts) => {
+                setDayTs(ts);
+                setTab('today');
+              }}
+            />
+          )}
+          {tab === 'settings' && <Settings openHealth={() => setHealth(true)} />}
+        </div>
       </main>
-      <nav className="dock" aria-label="Sections">
+      <nav className="dock" aria-label="Sections" style={vars({ '--at': at })}>
+        <span className="dock-key" aria-hidden>
+          <i key={at} />
+        </span>
         {TABS.map(({ id, label, icon: Icon }) => (
-          <button key={id} className="dock-btn" aria-current={tab === id ? 'page' : undefined} onClick={() => setTab(id)}>
+          <button key={id} className={`dock-btn dock-${id}`} aria-current={tab === id ? 'page' : undefined} onClick={() => setTab(id)}>
             <span className="dock-icon">
               <Icon size={21} strokeWidth={tab === id ? 2.4 : 2} />
             </span>
@@ -111,7 +122,8 @@ export function App() {
           </button>
         ))}
       </nav>
-      {health && <HealthSheet onClose={() => setHealth(false)} />}
+      {sheet.mounted && <HealthSheet leaving={sheet.leaving} onClose={() => setHealth(false)} />}
+      <MilestoneWatch />
     </>
   );
 }

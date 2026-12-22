@@ -1,4 +1,5 @@
 import { useMemo, useState, type ReactNode } from 'react';
+import { boing, useTween, vars } from './motion';
 import { iconFor, labelFor } from '../data/store';
 import { fmtDur } from '../tracking/engine';
 import { OTHER } from './colors';
@@ -26,19 +27,21 @@ export const nameOf = (pkg: string) => (pkg === OTHER ? 'Other apps' : labelFor(
 
 /* ───── Semi-circle gauge (today vs daily limit) ───── */
 
-export function Gauge({ value, limit, children }: { value: number; limit: number; children?: ReactNode }) {
+/** The needle-less gauge: ticks and number sweep up together, turning red as they pass the limit. */
+export function Gauge({ value, limit, live, children }: { value: number; limit: number; live?: boolean; children: (shown: number) => ReactNode }) {
+  const shown = useTween(value, { dur: 1300 });
   const N = 27;
   const W = 310;
   const cx = W / 2;
   const cy = 150;
   const r1 = 116;
   const r2 = 148;
-  const ratio = limit > 0 ? value / limit : 0;
+  const ratio = limit > 0 ? shown / limit : 0;
   const lit = Math.min(N, Math.round(Math.min(1, ratio) * N));
   const over = ratio > 1;
   return (
-    <div className="gauge">
-      <svg viewBox={`0 -2 ${W} ${cy + 10}`} role="img" aria-label={`${Math.round(ratio * 100)}% of your daily limit`}>
+    <div className={`gauge${over ? ' is-over' : ''}`}>
+      <svg viewBox={`0 -2 ${W} ${cy + 10}`} role="img" aria-label={`${Math.round((limit > 0 ? value / limit : 0) * 100)}% of your daily limit`}>
         {Array.from({ length: N }, (_, i) => {
           const a = Math.PI - (i / (N - 1)) * Math.PI;
           const cos = Math.cos(a);
@@ -46,17 +49,16 @@ export function Gauge({ value, limit, children }: { value: number; limit: number
           return (
             <line
               key={i}
-              className={i < lit ? (over ? 'tick on over' : 'tick on') : 'tick'}
+              className={`tick${i < lit ? ' on' : ''}${over ? ' over' : ''}${live && i === lit - 1 && !over ? ' lead' : ''}`}
               x1={cx + cos * r1}
               y1={cy - sin * r1}
               x2={cx + cos * r2}
               y2={cy - sin * r2}
-              style={{ animationDelay: `${i * 18}ms` }}
             />
           );
         })}
       </svg>
-      <div className="gauge-mid">{children}</div>
+      <div className="gauge-mid">{children(shown)}</div>
     </div>
   );
 }
@@ -86,6 +88,7 @@ export function Donut({ items, colors, total, centerLabel = 'Total' }: { items: 
         <circle cx={c} cy={c} r={r} className="donut-track" />
         {items.map(([pkg, v]) => {
           const span = (v / sum) * Math.PI * 2;
+          const draw = { animationDuration: `${(span / (Math.PI * 2)) * 900}ms`, animationDelay: `${150 + (a / (Math.PI * 2)) * 900}ms` };
           const a0 = a + gap / 2;
           const a1 = a + Math.max(span - gap / 2, gap / 2 + 0.001);
           a += span;
@@ -94,29 +97,32 @@ export function Donut({ items, colors, total, centerLabel = 'Total' }: { items: 
             <path
               key={pkg}
               d={path}
-              className={`donut-seg${sel && sel !== pkg ? ' dim' : ''}`}
-              style={{ stroke: colors.get(pkg) }}
+              pathLength={1}
+              className={`donut-seg${sel && sel !== pkg ? ' dim' : ''}${sel === pkg ? ' sel' : ''}`}
+              style={{ stroke: colors.get(pkg), ...draw }}
               onClick={() => setSel(sel === pkg ? null : pkg)}
             />
           ) : (
-            <circle key={pkg} cx={c} cy={c} r={r} className="donut-seg" style={{ stroke: colors.get(pkg) }} />
+            <circle key={pkg} cx={c} cy={c} r={r} pathLength={1} className="donut-seg" style={{ stroke: colors.get(pkg), ...draw }} />
           );
         })}
       </svg>
       <div className="donut-mid" aria-live="polite">
-        {picked ? (
-          <>
-            <span className="donut-label">{nameOf(picked[0])}</span>
-            <b className="tnum">{fmtDur(picked[1])}</b>
-            <span className="donut-label">{Math.round((picked[1] / sum) * 100)}%</span>
-          </>
-        ) : (
-          <>
-            <span className="donut-label">{centerLabel}</span>
-            <b className="tnum">{fmtDur(total)}</b>
-            <span className="donut-label">tap a slice</span>
-          </>
-        )}
+        <div className="donut-in" key={sel ?? 'total'}>
+          {picked ? (
+            <>
+              <span className="donut-label">{nameOf(picked[0])}</span>
+              <b className="tnum">{fmtDur(picked[1])}</b>
+              <span className="donut-label">{Math.round((picked[1] / sum) * 100)}%</span>
+            </>
+          ) : (
+            <>
+              <span className="donut-label">{centerLabel}</span>
+              <b className="tnum">{fmtDur(total)}</b>
+              <span className="donut-label">tap a slice</span>
+            </>
+          )}
+        </div>
       </div>
     </div>
   );
@@ -198,18 +204,22 @@ export function Bubbles({ items, colors }: { items: [string, number][]; colors: 
           const is = c.r * 0.62;
           const fs = Math.max(11, Math.min(26, c.r * 0.4));
           return (
-            <g key={pkg} className="bubble" style={{ animationDelay: `${i * 70}ms` }}>
-              <circle cx={c.x} cy={c.y} r={c.r} style={{ fill: colors.get(pkg) }} />
-              {showIcon && icon && <image href={icon} x={c.x - is / 2} y={c.y - is * 0.92} width={is} height={is} />}
-              {showIcon && !icon && (
-                <text className="bubble-name" x={c.x} y={c.y - fs * 0.45} style={{ fontSize: fs * 0.62 }}>
-                  {nameOf(pkg).slice(0, 10)}
-                </text>
-              )}
-              <text className="bubble-pct tnum" x={c.x} y={showIcon ? c.y + fs * 0.95 : c.y + fs * 0.36} style={{ fontSize: fs }}>
-                {pct}%
-              </text>
-              <title>{`${nameOf(pkg)}: ${fmtDur(v)} (${pct}%)`}</title>
+            <g key={pkg} className="bubble" style={vars({ '--i': i })} onClick={(e) => boing(e.currentTarget.firstElementChild!)}>
+              <g className="bubble-tap">
+                <g className="bubble-bob">
+                  <circle cx={c.x} cy={c.y} r={c.r} style={{ fill: colors.get(pkg) }} />
+                  {showIcon && icon && <image href={icon} x={c.x - is / 2} y={c.y - is * 0.92} width={is} height={is} />}
+                  {showIcon && !icon && (
+                    <text className="bubble-name" x={c.x} y={c.y - fs * 0.45} style={{ fontSize: fs * 0.62 }}>
+                      {nameOf(pkg).slice(0, 10)}
+                    </text>
+                  )}
+                  <text className="bubble-pct tnum" x={c.x} y={showIcon ? c.y + fs * 0.95 : c.y + fs * 0.36} style={{ fontSize: fs }}>
+                    {pct}%
+                  </text>
+                  <title>{`${nameOf(pkg)}: ${fmtDur(v)} (${pct}%)`}</title>
+                </g>
+              </g>
             </g>
           );
         })}
@@ -221,7 +231,7 @@ export function Bubbles({ items, colors }: { items: [string, number][]; colors: 
 /** Colour key + numbers for donut/bubbles. */
 export function Legend({ items, colors, total, extra }: { items: [string, number][]; colors: Map<string, string>; total: number; extra?: (pkg: string) => ReactNode }) {
   return (
-    <ul className="legend">
+    <ul className="legend stagger">
       {items.map(([pkg, v]) => (
         <li key={pkg}>
           <span className="swatch" style={{ background: colors.get(pkg) }} />
@@ -285,22 +295,28 @@ export function StackedColumns({
         let acc = 0;
         const dim = selected !== null && selected !== c.key;
         return (
-          <g key={c.key} className={`col${dim ? ' dim' : ''}${c.faded ? ' faded' : ''}`} onClick={() => onSelect(selected === c.key ? null : c.key)}>
+          <g
+            key={c.key}
+            className={`col${dim ? ' dim' : ''}${selected === c.key ? ' sel' : ''}${c.faded ? ' faded' : ''}`}
+            onClick={() => onSelect(selected === c.key ? null : c.key)}
+          >
             <rect className="hit" x={i * slot} y={0} width={slot} height={H + 20} />
-            {segs.map(([pkg, v], j) => {
-              const top = y(acc + v);
-              const bottom = y(acc);
-              acc += v;
-              const h = Math.max(0, bottom - top - (j < segs.length - 1 ? 0 : 0));
-              const isTop = j === segs.length - 1;
-              const gapH = Math.max(0.5, h - (j > 0 ? 1.5 : 0));
-              return isTop ? (
-                <path key={pkg} d={topRounded(x, top, bw, gapH, 4)} style={{ fill: colors.get(pkg) }} />
-              ) : (
-                <rect key={pkg} x={x} y={top} width={bw} height={gapH} style={{ fill: colors.get(pkg) }} />
-              );
-            })}
-            {c.total > 0 && segs.length === 0 && <rect x={x} y={y(c.total)} width={bw} height={H - y(c.total)} className="plain" />}
+            <g className="grow" style={{ transformOrigin: `0 ${H}px`, animationDelay: `${120 + (i / n) * 420}ms` }}>
+              {segs.map(([pkg, v], j) => {
+                const top = y(acc + v);
+                const bottom = y(acc);
+                acc += v;
+                const h = Math.max(0, bottom - top - (j < segs.length - 1 ? 0 : 0));
+                const isTop = j === segs.length - 1;
+                const gapH = Math.max(0.5, h - (j > 0 ? 1.5 : 0));
+                return isTop ? (
+                  <path key={pkg} d={topRounded(x, top, bw, gapH, 4)} style={{ fill: colors.get(pkg) }} />
+                ) : (
+                  <rect key={pkg} x={x} y={top} width={bw} height={gapH} style={{ fill: colors.get(pkg) }} />
+                );
+              })}
+              {c.total > 0 && segs.length === 0 && <rect x={x} y={y(c.total)} width={bw} height={H - y(c.total)} className="plain" />}
+            </g>
             {c.label && (
               <text className={`axis${selected === c.key ? ' on' : ''}`} x={x + bw / 2} y={H + 15} textAnchor="middle">
                 {c.label}

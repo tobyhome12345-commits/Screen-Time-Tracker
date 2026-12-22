@@ -1,10 +1,11 @@
-import { useMemo, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import { ChevronDown, ChevronLeft, ChevronRight, Clock, Flame, LayoutGrid, Sunrise, TriangleAlert, Unlock } from 'lucide-react';
 import { useData, type StoredData } from '../data/store';
 import { addDays, fmtDur, startOfDay, topApps, dayKey, type DaySummary } from '../tracking/engine';
 import { fmtClock, sectionAt, sectionUsage } from '../tracking/sections';
 import { OTHER, colorsFor, useRanking, useStreaks, withOther } from '../ui/colors';
 import { limitOn, nextMilestone } from '../tracking/streaks';
+import { CountUp, Reveal, Seg, useDirection, useFlip, vars } from '../ui/motion';
 import { streakMessage } from './Streaks';
 import { AppIcon, Bubbles, Donut, Gauge, Legend, StackedColumns, nameOf, type Column } from '../ui/charts';
 
@@ -23,14 +24,14 @@ export function Today({ dayTs, setDayTs, openStreaks }: { dayTs: number; setDayT
   const keys = Object.keys(data.days).sort();
   const oldest = keys.length ? new Date(keys[0] + 'T00:00:00').getTime() : today;
   const isToday = dayTs === today;
+  const dir = useDirection(dayTs);
   const title = isToday ? 'Today' : dayTs === addDays(today, -1) ? 'Yesterday' : new Date(dayTs).toLocaleDateString(undefined, { weekday: 'long' });
 
   return (
     <>
       <header className="head">
-        <p className="head-hello">{isToday ? greeting() : 'Looking back'}</p>
         <div className="head-row">
-          <h1 className="head-title">{title}</h1>
+          <p className="head-hello">{isToday ? greeting() : 'Looking back'}</p>
           <div className="row">
             {!isToday && (
               <button className="pill-btn" onClick={() => setDayTs(today)}>
@@ -45,22 +46,32 @@ export function Today({ dayTs, setDayTs, openStreaks }: { dayTs: number; setDayT
             </button>
           </div>
         </div>
-        <p className="head-date">{new Date(dayTs).toLocaleDateString(undefined, { weekday: 'long', day: 'numeric', month: 'long' })}</p>
+        <h1 key={title} className="head-title">
+          {title}
+        </h1>
+        <p key={dayTs} className="head-date">
+          {new Date(dayTs).toLocaleDateString(undefined, { weekday: 'long', day: 'numeric', month: 'long' })}
+        </p>
       </header>
 
-      {!day ? (
-        <section className="card empty">
+      {!day && isToday && !data.health ? (
+        <section className="hero skeleton" role="status">
+          <span className="hero-kicker">Reading your screen time…</span>
+          <span className="skeleton-arc" />
+        </section>
+      ) : !day ? (
+        <Reveal className="card empty">
           <b>No records for this day</b>
           <p className="muted">Android only keeps about a week of detail. This app saves every day from when it was installed.</p>
-        </section>
+        </Reveal>
       ) : (
-        <DayView day={day} data={data} isToday={isToday} openStreaks={openStreaks} />
+        <DayView day={day} data={data} isToday={isToday} dir={dir} openStreaks={openStreaks} />
       )}
     </>
   );
 }
 
-function DayView({ day, data, isToday, openStreaks }: { day: DaySummary; data: StoredData; isToday: boolean; openStreaks: () => void }) {
+function DayView({ day, data, isToday, dir, openStreaks }: { day: DaySummary; data: StoredData; isToday: boolean; dir: number; openStreaks: () => void }) {
   const ranking = useRanking(data);
   const apps = useMemo(() => topApps(day).map(([p, u]) => [p, u.ms] as [string, number]), [day]);
   const limitMin = limitOn(day.key, data.settings.limitHistory, data.settings.limitMin);
@@ -69,45 +80,52 @@ function DayView({ day, data, isToday, openStreaks }: { day: DaySummary; data: S
 
   return (
     <div className="stack">
-      <section className="hero" aria-label="Screen time">
+      <Reveal className="hero" aria-label="Screen time">
         <div className="hero-top">
           <span className="hero-kicker">{isToday ? 'Screen time so far' : 'Screen time'}</span>
           <span className="hero-limit">
             <Clock size={14} /> {fmtDur(limit)} limit
           </span>
         </div>
-        <Gauge value={day.total} limit={limit}>
-          <b className="hero-total tnum">{fmtDur(day.total)}</b>
-          <span className={`hero-sub${over > 0 ? ' over' : ''}`}>
-            {over > 0 ? (
-              <>
-                <TriangleAlert size={14} /> {fmtDur(over)} over your limit
-              </>
-            ) : (
-              `${fmtDur(-over)} left of ${fmtDur(limit)}`
-            )}
-          </span>
+        <Gauge value={day.total} limit={limit} live={isToday}>
+          {(shown) => (
+            <>
+              <b className="hero-total tnum">{fmtDur(shown)}</b>
+              <span key={over > 0 ? 'over' : 'left'} className={`hero-sub${over > 0 ? ' over' : ''}`}>
+                {over > 0 ? (
+                  <>
+                    <TriangleAlert size={14} /> {fmtDur(over)} over your limit
+                  </>
+                ) : (
+                  `${fmtDur(-over)} left of ${fmtDur(limit)}`
+                )}
+              </span>
+            </>
+          )}
         </Gauge>
         {!day.covered && <p className="hero-note">Android had already cleared some records for this day, so it may read a bit low.</p>}
-      </section>
+      </Reveal>
 
-      {isToday && <StreakCard data={data} used={day.total} limitMin={limitMin} onOpen={openStreaks} />}
+      {/* The gauge stays put and glides to the new day; everything below slides in from that side. */}
+      <div key={day.key} className="stack" style={dir ? vars({ '--dx': `${dir * 44}px` }) : undefined}>
+        {isToday && <StreakCard data={data} used={day.total} limitMin={limitMin} onOpen={openStreaks} />}
 
-      <div className="tiles">
-        <Tile icon={<Unlock size={18} />} tone="t1" label="Unlocks" value={String(day.unlocks)} />
-        <Tile icon={<Sunrise size={18} />} tone="t2" label="First unlock" value={day.firstUnlock ? fmtTime(day.firstUnlock) : '–'} />
-        <Tile icon={<LayoutGrid size={18} />} tone="t3" label="Apps used" value={String(apps.length)} />
+        <Reveal as="div" className="tiles stagger">
+          <Tile icon={<Unlock size={18} />} tone="t1" label="Unlocks" value={<CountUp value={day.unlocks} />} />
+          <Tile icon={<Sunrise size={18} />} tone="t2" label="First unlock" value={day.firstUnlock ? fmtTime(day.firstUnlock) : '–'} />
+          <Tile icon={<LayoutGrid size={18} />} tone="t3" label="Apps used" value={<CountUp value={apps.length} />} />
+        </Reveal>
+
+        <Sections day={day} data={data} isToday={isToday} />
+
+        {apps.length > 0 && (
+          <>
+            <HourChart day={day} ranking={ranking} />
+            <Breakdown apps={apps} total={day.total} ranking={ranking} />
+            <AppList day={day} ranking={ranking} />
+          </>
+        )}
       </div>
-
-      <Sections day={day} data={data} isToday={isToday} />
-
-      {apps.length > 0 && (
-        <>
-          <HourChart day={day} ranking={ranking} />
-          <Breakdown apps={apps} total={day.total} ranking={ranking} />
-          <AppList day={day} ranking={ranking} />
-        </>
-      )}
     </div>
   );
 }
@@ -118,21 +136,26 @@ function StreakCard({ data, used, limitMin, onOpen }: { data: StoredData; used: 
   const week = Array.from({ length: 7 }, (_, i) => addDays(today, i - 6));
   const next = nextMilestone(st.current);
   return (
-    <button className={`card streak-card${st.todayOver ? ' cold' : ''}`} onClick={onOpen} aria-label={`${st.current} day streak. Open streaks`}>
+    <Reveal as="button" className={`card streak-card${st.todayOver ? ' cold' : ''}`} onClick={onOpen} aria-label={`${st.current} day streak. Open streaks`}>
       <span className="streak-card-top">
         <span className="flame-chip" aria-hidden>
           <Flame size={26} strokeWidth={2.3} />
         </span>
         <span className="streak-card-main">
           <b className="tnum">
-            {st.current} day streak
-            {next && !st.todayOver && <span className="streak-card-next"> · {next.days - st.current} to {next.emoji}</span>}
+            <CountUp value={st.current} /> day streak
+            {next && !st.todayOver && (
+              <span className="streak-card-next">
+                {' '}
+                · {next.days - st.current} to {next.emoji}
+              </span>
+            )}
           </b>
           <span>{streakMessage(st, limitMin, used)}</span>
         </span>
         <ChevronRight size={20} className="streak-card-chev" />
       </span>
-      <span className="week-dots">
+      <span className="week-dots stagger">
         {week.map((ts) => {
           const s = st.status.get(dayKey(ts)) ?? 'none';
           return (
@@ -143,11 +166,11 @@ function StreakCard({ data, used, limitMin, onOpen }: { data: StoredData; used: 
           );
         })}
       </span>
-    </button>
+    </Reveal>
   );
 }
 
-function Tile({ icon, tone, label, value }: { icon: React.ReactNode; tone: string; label: string; value: string }) {
+function Tile({ icon, tone, label, value }: { icon: React.ReactNode; tone: string; label: string; value: React.ReactNode }) {
   return (
     <div className="tile">
       <span className={`tile-icon ${tone}`}>{icon}</span>
@@ -163,12 +186,12 @@ function Sections({ day, data, isToday }: { day: DaySummary; data: StoredData; i
   const [open, setOpen] = useState<string | null>(null);
   const max = Math.max(...usage.map((u) => u.total), 1);
   return (
-    <section className="card">
+    <Reveal className="card">
       <div className="card-head">
         <h2 className="section-title">Time sections</h2>
         <span className="card-hint">Edit in Settings</span>
       </div>
-      <ul className="sections">
+      <ul className="sections stagger">
         {usage.map(({ section: s, total, apps }) => {
           const isNow = now?.id === s.id;
           const expanded = open === s.id;
@@ -201,8 +224,8 @@ function Sections({ day, data, isToday }: { day: DaySummary; data: StoredData; i
                 </span>
                 {apps.length > 0 && <ChevronDown size={18} className={`sec-chev${expanded ? ' up' : ''}`} />}
               </button>
-              {expanded && (
-                <ul className="sec-apps">
+              <div className={`fold${expanded ? ' open' : ''}`} inert={!expanded}>
+                <ul className="sec-apps stagger">
                   {apps.map(([p, ms]) => (
                     <li key={p}>
                       <AppIcon pkg={p} size={24} />
@@ -211,12 +234,12 @@ function Sections({ day, data, isToday }: { day: DaySummary; data: StoredData; i
                     </li>
                   ))}
                 </ul>
-              )}
+              </div>
             </li>
           );
         })}
       </ul>
-    </section>
+    </Reveal>
   );
 }
 
@@ -242,25 +265,34 @@ function HourChart({ day, ranking }: { day: DaySummary; ranking: string[] }) {
   const picked = sel !== null ? columns[Number(sel)] : null;
   const busiest = day.hourly.indexOf(Math.max(...day.hourly));
   return (
-    <section className="card">
+    <Reveal className="card">
       <div className="card-head">
         <h2 className="section-title">By hour</h2>
         <span className="card-hint">Busiest: {hourLabel(busiest)}</span>
       </div>
       <div className="readout" aria-live="polite">
-        {picked ? (
-          <>
-            <b>
-              {hourLabel(Number(sel))}–{hourLabel((Number(sel) + 1) % 24)} · {fmtDur(picked.total)}
-            </b>
-            <span>{picked.segments.length ? [...picked.segments].sort((a, b) => b[1] - a[1]).map(([p, v]) => `${nameOf(p)} ${fmtDur(v)}`).join(' · ') : 'Nothing on screen'}</span>
-          </>
-        ) : (
-          <span>Tap a bar to see that hour</span>
-        )}
+        <div key={sel ?? 'none'} className="readout-in">
+          {picked ? (
+            <>
+              <b>
+                {hourLabel(Number(sel))}–{hourLabel((Number(sel) + 1) % 24)} · {fmtDur(picked.total)}
+              </b>
+              <span>
+                {picked.segments.length
+                  ? [...picked.segments]
+                      .sort((a, b) => b[1] - a[1])
+                      .map(([p, v]) => `${nameOf(p)} ${fmtDur(v)}`)
+                      .join(' · ')
+                  : 'Nothing on screen'}
+              </span>
+            </>
+          ) : (
+            <span>Tap a bar to see that hour</span>
+          )}
+        </div>
       </div>
       <StackedColumns columns={columns} colors={colors} minMax={15 * 60_000} selected={sel} onSelect={setSel} height={130} />
-      <div className="keyrow">
+      <div className="keyrow stagger">
         {[...shown, OTHER].map((p) => (
           <span key={p} className="key">
             <span className="swatch" style={{ background: colors.get(p) }} />
@@ -268,7 +300,7 @@ function HourChart({ day, ranking }: { day: DaySummary; ranking: string[] }) {
           </span>
         ))}
       </div>
-    </section>
+    </Reveal>
   );
 }
 
@@ -305,26 +337,33 @@ export function Breakdown({
     }
   };
   const items = useMemo(() => withOther(apps, 5), [apps]);
-  const colors = useMemo(() => colorsFor(items.map(([p]) => p).filter((p) => p !== OTHER), ranking), [items, ranking]);
+  const colors = useMemo(
+    () =>
+      colorsFor(
+        items.map(([p]) => p).filter((p) => p !== OTHER),
+        ranking,
+      ),
+    [items, ranking],
+  );
   return (
-    <section className="card">
+    <Reveal className="card">
       <div className="card-head">
         <div>
           <h2 className="section-title">{title}</h2>
           {hint && <span className="card-hint">{hint}</span>}
         </div>
-        <div className="seg" role="tablist">
-          <button role="tab" aria-selected={mode === 'bubbles'} onClick={() => pick('bubbles')}>
-            Bubbles
-          </button>
-          <button role="tab" aria-selected={mode === 'donut'} onClick={() => pick('donut')}>
-            Donut
-          </button>
-        </div>
+        <Seg
+          options={[
+            ['bubbles', 'Bubbles'],
+            ['donut', 'Donut'],
+          ]}
+          value={mode}
+          onChange={pick}
+        />
       </div>
       {mode === 'donut' ? <Donut items={items} colors={colors} total={total} centerLabel={centerLabel} /> : <Bubbles items={items} colors={colors} />}
       <Legend items={items} colors={colors} total={total} extra={extra} />
-    </section>
+    </Reveal>
   );
 }
 
@@ -335,15 +374,17 @@ function AppList({ day, ranking }: { day: DaySummary; ranking: string[] }) {
     ranking,
   );
   const max = apps[0][1].ms;
+  const list = useRef<HTMLUListElement>(null);
+  useFlip(list);
   return (
-    <section className="card">
+    <Reveal className="card">
       <div className="card-head">
         <h2 className="section-title">All apps</h2>
         <span className="card-hint">{apps.length} used</span>
       </div>
-      <ul className="apps">
+      <ul className="apps stagger" ref={list}>
         {apps.map(([pkg, u]) => (
-          <li key={pkg} className="app">
+          <li key={pkg} data-flip={pkg} className="app">
             <AppIcon pkg={pkg} size={40} />
             <span className="app-main">
               <span className="app-name">{nameOf(pkg)}</span>
@@ -360,6 +401,6 @@ function AppList({ day, ranking }: { day: DaySummary; ranking: string[] }) {
           </li>
         ))}
       </ul>
-    </section>
+    </Reveal>
   );
 }

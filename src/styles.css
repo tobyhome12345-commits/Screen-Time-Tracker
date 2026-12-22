@@ -160,6 +160,7 @@ button:disabled {
 
 .screen {
   height: 100%;
+  overflow-x: hidden;
   overflow-y: auto;
   padding: calc(var(--safe-top) + 18px) 16px calc(var(--safe-bottom) + var(--dock-h) + 40px);
   max-width: 560px;
@@ -433,15 +434,9 @@ button:disabled {
 }
 .tick.on {
   stroke: var(--tick-on);
-  animation: tick-in 0.45s both cubic-bezier(0.2, 0.8, 0.2, 1.2);
 }
 .tick.on.over {
   stroke: #b3200f;
-}
-@keyframes tick-in {
-  from {
-    stroke: var(--tick-off);
-  }
 }
 .gauge .hero-total {
   font-size: 46px;
@@ -622,7 +617,6 @@ button:disabled {
 .sec-chev {
   color: var(--text-3);
   flex: none;
-  transition: transform 0.2s;
 }
 .sec-chev.up {
   transform: rotate(180deg);
@@ -681,7 +675,6 @@ button:disabled {
   fill: transparent;
 }
 .columns .col {
-  transition: opacity 0.15s;
 }
 .columns .col.dim {
   opacity: 0.35;
@@ -772,7 +765,6 @@ button:disabled {
 .donut-seg {
   fill: none;
   stroke-width: 30;
-  transition: opacity 0.15s;
   cursor: pointer;
 }
 .donut-seg.dim {
@@ -817,15 +809,8 @@ button:disabled {
   max-height: 260px;
 }
 .bubble {
-  animation: pop 0.5s both cubic-bezier(0.2, 0.9, 0.3, 1.3);
   transform-box: fill-box;
   transform-origin: center;
-}
-@keyframes pop {
-  from {
-    transform: scale(0.3);
-    opacity: 0;
-  }
 }
 .bubble circle {
   stroke: var(--surface);
@@ -1224,23 +1209,12 @@ button:disabled {
   color: var(--flame-2);
   fill: var(--flame-1);
   filter: drop-shadow(0 6px 14px rgba(242, 84, 27, 0.45));
-  animation: flicker 2.4s ease-in-out infinite;
   transform-origin: 50% 90%;
-}
-@keyframes flicker {
-  0%,
-  100% {
-    transform: scale(1) rotate(-2deg);
-  }
-  50% {
-    transform: scale(1.06, 1.1) rotate(2deg);
-  }
 }
 .cold .flame,
 .cold .flame-chip {
   filter: grayscale(1);
   opacity: 0.55;
-  animation: none;
 }
 .streak-hero {
   padding: 22px 20px 20px;
@@ -1868,11 +1842,8 @@ body:has(.bg-glow) {
   font-weight: 800;
 }
 .seg button[aria-selected='true'] {
-  background: var(--accent);
+  background: none;
   color: var(--accent-ink);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.3),
-    0 2px 0 color-mix(in oklab, var(--accent) 58%, #000);
 }
 .chip {
   border-radius: var(--radius-sm);
@@ -2001,16 +1972,9 @@ body:has(.bg-glow) {
   width: 48px;
   height: 32px;
   border-radius: var(--radius-sm);
-  transition:
-    background 0.25s,
-    transform 0.2s;
 }
 .dock-btn[aria-current='page'] .dock-icon {
-  background: var(--accent);
   color: var(--accent-ink);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.3),
-    0 4px 14px -2px color-mix(in oklab, var(--accent) 70%, transparent);
 }
 .dock-btn[aria-current='page'] svg {
   filter: none;

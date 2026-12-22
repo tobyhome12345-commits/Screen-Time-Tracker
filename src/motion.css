@@ -1,0 +1,653 @@
+/* Every animation in the app. Entrances only define where things come *from*, so with no animation
+   (or "Remove animations" on the phone) everything is simply in place. `translate` and `scale` are
+   used instead of `transform` wherever an element already has a transform of its own. */
+:root {
+  --spring: cubic-bezier(0.2, 0.9, 0.3, 1.35);
+  --out: cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    translate: var(--dx, 0) 18px;
+  }
+}
+@keyframes slide {
+  from {
+    opacity: 0;
+    translate: var(--dx, 0) 0;
+  }
+}
+@keyframes pop {
+  from {
+    opacity: 0;
+    scale: 0.4;
+  }
+}
+@keyframes fade {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes grow-x {
+  from {
+    scale: 0 1;
+  }
+}
+
+/* ── Cards: rise as they scroll into view; anything off-screen is paused ── */
+.tab {
+  display: contents;
+}
+.reveal {
+  animation: rise 0.5s var(--out) backwards;
+}
+.reveal:not(.vis),
+.reveal:not(.vis) *,
+.reveal:not(.vis) *::before {
+  animation-play-state: paused !important;
+}
+.stack > .reveal:nth-child(2) {
+  animation-delay: 70ms;
+}
+.stack > .reveal:nth-child(3) {
+  animation-delay: 140ms;
+}
+.stagger > * {
+  animation: rise 0.42s var(--out) calc(90ms + var(--k, 9) * 38ms) backwards;
+  --dx: 0px;
+}
+.stagger > :nth-child(1) { --k: 0; }
+.stagger > :nth-child(2) { --k: 1; }
+.stagger > :nth-child(3) { --k: 2; }
+.stagger > :nth-child(4) { --k: 3; }
+.stagger > :nth-child(5) { --k: 4; }
+.stagger > :nth-child(6) { --k: 5; }
+.stagger > :nth-child(7) { --k: 6; }
+.stagger > :nth-child(8) { --k: 7; }
+.stagger > :nth-child(9) { --k: 8; }
+
+/* ── Header ── */
+.head-title,
+.head-date,
+.head-hello {
+  animation: slide 0.42s var(--out) backwards;
+}
+.head-date {
+  animation-delay: 50ms;
+}
+.pill-btn {
+  animation: pop 0.35s var(--spring) backwards;
+}
+.banner {
+  animation: rise 0.45s var(--spring) backwards;
+}
+
+/* ── Background glow: lights up on launch, then glides with the tabs ── */
+.bg-glow::before {
+  translate: calc((var(--at, 0) - 1.5) * 5vmax) calc((var(--at, 0) - 1.5) * -3vmax);
+  transition: translate 0.8s var(--out);
+  animation: glow-on 1.1s var(--out) backwards;
+}
+@keyframes glow-on {
+  from {
+    opacity: 0;
+    scale: 0.5;
+  }
+}
+
+/* ── Dock: one orange key slides between tabs ── */
+.dock {
+  animation: dock-in 0.55s 0.1s var(--spring) backwards;
+}
+@keyframes dock-in {
+  from {
+    translate: 0 130%;
+  }
+}
+.dock-key {
+  position: absolute;
+  left: 6px;
+  top: 11px;
+  width: calc((100% - 24px) / 4);
+  height: 32px;
+  display: grid;
+  place-items: center;
+  transform: translateX(calc(var(--at) * (100% + 4px)));
+  transition: transform 0.42s cubic-bezier(0.3, 1.25, 0.5, 1);
+}
+.dock-key i {
+  width: 48px;
+  height: 32px;
+  border-radius: var(--radius-sm);
+  background: var(--accent);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.3),
+    0 4px 14px -2px color-mix(in oklab, var(--accent) 70%, transparent);
+  animation: key-stretch 0.42s ease-out;
+}
+@keyframes key-stretch {
+  40% {
+    scale: 1.35 0.82;
+  }
+}
+.dock-btn {
+  position: relative;
+  transition: color 0.25s;
+}
+.dock-icon {
+  transition:
+    color 0.2s,
+    transform 0.2s var(--spring);
+}
+.dock-btn:active .dock-icon {
+  transform: scale(0.85);
+}
+.dock-btn[aria-current='page'] svg {
+  animation: buzz 0.5s ease-out;
+}
+.dock-streaks[aria-current='page'] svg {
+  animation: flare 0.6s ease-out;
+  transform-origin: 50% 90%;
+}
+.dock-trends[aria-current='page'] svg {
+  animation: bars-up 0.5s var(--spring);
+  transform-origin: 50% 90%;
+}
+.dock-settings[aria-current='page'] svg {
+  animation: turn 0.7s var(--out);
+}
+@keyframes buzz {
+  20%,
+  60% {
+    rotate: -14deg;
+  }
+  40%,
+  80% {
+    rotate: 14deg;
+  }
+}
+@keyframes flare {
+  35% {
+    scale: 0.85 1.35;
+  }
+  65% {
+    scale: 1.15 0.9;
+  }
+}
+@keyframes bars-up {
+  from {
+    scale: 1 0.1;
+  }
+}
+@keyframes turn {
+  from {
+    rotate: -180deg;
+  }
+}
+
+/* ── Buttons and switches ── */
+.btn,
+.pill-btn,
+.round-btn,
+.icon-btn,
+.chip {
+  transition:
+    transform 0.12s ease-out,
+    box-shadow 0.12s ease-out,
+    background-color 0.2s,
+    color 0.2s,
+    opacity 0.2s;
+}
+.btn-soft:active,
+.chip:active {
+  transform: translateY(2px);
+}
+.chip[aria-pressed='true'] {
+  animation: pressed 0.35s var(--spring);
+}
+.icon-btn svg,
+.round-btn svg {
+  transition: transform 0.2s var(--spring);
+}
+.icon-btn:active svg,
+.round-btn:active svg {
+  transform: scale(0.75);
+}
+.link-btn:active svg {
+  rotate: -120deg;
+}
+.link-btn svg {
+  transition: rotate 0.35s var(--out);
+}
+.streak-card {
+  transition: transform 0.15s ease-out;
+}
+.streak-card:active {
+  transform: scale(0.98);
+}
+.streak-card-chev {
+  transition: translate 0.2s var(--out);
+}
+.streak-card:active .streak-card-chev {
+  translate: 5px 0;
+}
+.emoji-grid button {
+  transition: transform 0.15s var(--spring);
+}
+.emoji-grid button:active,
+button.sec-emoji:active {
+  transform: scale(1.25);
+}
+button.sec-emoji {
+  transition: transform 0.2s var(--spring);
+}
+@keyframes pressed {
+  from {
+    scale: 0.88;
+  }
+}
+.seg {
+  position: relative;
+  display: inline-grid;
+  grid-template-columns: repeat(var(--n), 1fr);
+}
+.seg-thumb {
+  position: absolute;
+  inset: 3px auto 3px 3px;
+  width: calc((100% - 6px) / var(--n));
+  border-radius: var(--radius-xs);
+  background: var(--accent);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.3),
+    0 2px 0 color-mix(in oklab, var(--accent) 58%, #000);
+  transform: translateX(calc(var(--at) * 100%));
+  transition: transform 0.34s cubic-bezier(0.3, 1.2, 0.5, 1);
+}
+.seg button {
+  position: relative;
+  transition: color 0.2s;
+}
+
+/* ── Gauge: ticks flash as the sweep reaches them, the live edge breathes ── */
+.tick {
+  transform-box: fill-box;
+  transform-origin: center;
+  transition: stroke 0.3s;
+}
+.tick.on {
+  animation: tick-on 0.4s ease-out;
+}
+.tick.lead {
+  animation:
+    tick-on 0.4s ease-out,
+    breathe 1.8s 1.6s ease-in-out infinite;
+}
+@keyframes tick-on {
+  from {
+    stroke: #fff2dc;
+    scale: 1.22;
+  }
+}
+@keyframes breathe {
+  50% {
+    opacity: 0.35;
+  }
+}
+.gauge.is-over .hero-total {
+  animation: shake 0.45s ease-out;
+}
+@keyframes shake {
+  20%,
+  60% {
+    translate: -5px 0;
+  }
+  40%,
+  80% {
+    translate: 5px 0;
+  }
+}
+.gauge .hero-sub,
+.trend {
+  animation: rise 0.4s 0.5s var(--out) backwards;
+  --dx: 0px;
+}
+.skeleton-arc {
+  align-self: center;
+  width: min(290px, 90%);
+  aspect-ratio: 2;
+  margin: 14px 0 6px;
+  border: 30px solid var(--tick-off);
+  border-bottom: 0;
+  border-radius: 400px 400px 0 0;
+  animation: breathe 1.3s ease-in-out infinite;
+}
+
+/* ── Charts ── */
+.columns .grow {
+  animation: col-up 0.55s var(--spring) backwards;
+}
+@keyframes col-up {
+  from {
+    transform: scaleY(0);
+  }
+}
+.columns .col {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  transition: opacity 0.2s;
+}
+.columns .col.sel {
+  animation: col-tap 0.35s ease-out;
+}
+@keyframes col-tap {
+  40% {
+    transform: scale(1.12, 1.05);
+  }
+}
+.columns .ref {
+  animation: fade 0.5s 0.65s backwards;
+}
+.columns .ref line {
+  animation: grow-x 0.6s 0.55s var(--out) backwards;
+}
+.readout-in {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 1px;
+  animation: rise 0.25s var(--out) backwards;
+  --dx: 0px;
+}
+.donut-seg {
+  animation: draw linear backwards;
+  transition:
+    opacity 0.2s,
+    stroke-width 0.25s var(--spring);
+}
+.donut-seg.sel {
+  stroke-width: 36;
+}
+@keyframes draw {
+  from {
+    stroke-dasharray: 0 2;
+  }
+  to {
+    stroke-dasharray: 1 2;
+  }
+}
+.donut-in {
+  max-width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  animation: pop 0.3s var(--spring) backwards;
+}
+.bubble {
+  animation: pop 0.6s calc(var(--i) * 70ms) var(--spring) backwards;
+}
+.bubble-tap {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+.bubble-bob {
+  animation: bob calc(3.4s + var(--i) * 0.45s) calc(var(--i) * -0.9s) ease-in-out infinite;
+}
+@keyframes bob {
+  50% {
+    translate: 0 -2.5px;
+  }
+}
+.sec-bar span,
+.app-bar span,
+.streak-next-bar span {
+  transform-origin: 0 50%;
+  transition: width 0.7s var(--out);
+  animation: grow-x 0.8s 0.25s var(--out) backwards;
+}
+
+/* ── Opening a time section ── */
+.fold {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 0.32s var(--out);
+}
+.fold.open {
+  grid-template-rows: 1fr;
+}
+.fold > * {
+  min-height: 0;
+  overflow: hidden;
+  transition: padding-bottom 0.32s var(--out);
+}
+.fold:not(.open) > * {
+  padding-bottom: 0;
+}
+.fold:not(.open) .stagger > * {
+  animation: none;
+}
+.sec-chev {
+  transition: transform 0.32s var(--spring);
+}
+.badge-now {
+  animation: breathe 2.4s ease-in-out infinite;
+}
+
+/* ── Streaks ── */
+.flame,
+.flame-chip svg {
+  animation: flicker 2.2s ease-in-out infinite;
+  transform-origin: 50% 90%;
+}
+.cold .flame,
+.cold .flame-chip svg {
+  animation: none;
+}
+@keyframes flicker {
+  0%,
+  100% {
+    transform: rotate(-2deg);
+  }
+  22% {
+    transform: scale(0.97, 1.07) rotate(2deg);
+  }
+  41% {
+    transform: scale(1.04, 0.97) rotate(-1deg);
+  }
+  63% {
+    transform: scale(0.98, 1.1) rotate(3deg);
+  }
+  82% {
+    transform: scale(1.03, 1.01) rotate(0deg);
+  }
+}
+.flame-wrap {
+  position: relative;
+}
+.flame-tap {
+  display: grid;
+  transform-origin: 50% 90%;
+}
+.sparks {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  pointer-events: none;
+}
+.sparks i {
+  position: absolute;
+  width: 6px;
+  height: 6px;
+  margin: -3px;
+  border-radius: 1px;
+  background: #ffb45c;
+  opacity: 0;
+  animation: spark var(--t) 0.15s ease-out;
+}
+.sparks i:nth-child(odd) {
+  background: var(--accent);
+}
+@keyframes spark {
+  from {
+    opacity: 1;
+    transform: rotate(0deg) scale(var(--s));
+  }
+  to {
+    opacity: 0;
+    transform: translate(var(--x), var(--y)) rotate(200deg) scale(0);
+  }
+}
+.wd-dot svg {
+  animation: pop 0.4s 0.45s var(--spring) backwards;
+}
+.cal,
+.cal-title {
+  animation: slide 0.35s var(--out) backwards;
+}
+.cal-day .num,
+.cal-day .x {
+  animation: pop 0.35s calc(60ms + var(--i) * 14ms) var(--spring) backwards;
+}
+.cal-day .band {
+  transform-origin: 0 50%;
+  animation: grow-x 0.22s calc(60ms + var(--i) * 14ms) linear backwards;
+}
+.got .ms-emoji {
+  animation: pop 0.5s 0.35s var(--spring) backwards;
+}
+.next .ms-emoji {
+  animation: breathe 2.4s ease-in-out infinite;
+}
+button.ms-emoji {
+  transition: transform 0.2s var(--spring);
+}
+button.ms-emoji:active {
+  transform: scale(1.2) rotate(-8deg);
+}
+
+/* ── Milestone party ── */
+.celebrate {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  background: rgba(8, 6, 4, 0.72);
+  animation:
+    fade 0.25s backwards,
+    fade-out 0.35s 2.85s forwards;
+}
+.celebrate i {
+  position: absolute;
+  top: -20px;
+  width: 9px;
+  height: 15px;
+  opacity: 0;
+  animation: confetti var(--t) var(--w) cubic-bezier(0.3, 0.2, 0.7, 1);
+}
+@keyframes confetti {
+  from {
+    opacity: 1;
+  }
+  80% {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+    transform: translate(var(--x), 104vh) rotate(var(--r)) rotateX(var(--r));
+  }
+}
+@keyframes fade-out {
+  to {
+    opacity: 0;
+  }
+}
+.celebrate-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 26px 34px;
+  color: #fff;
+  text-align: center;
+  animation: slam 0.6s 0.1s var(--spring) backwards;
+}
+.celebrate-card span {
+  font-size: 84px;
+  line-height: 1.1;
+}
+.celebrate-card b {
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: 44px;
+  line-height: 1.05;
+  text-transform: uppercase;
+}
+.celebrate-card small {
+  font-size: 16px;
+  font-weight: 700;
+  color: #ffb45c;
+}
+@keyframes slam {
+  from {
+    opacity: 0;
+    transform: scale(2.4) rotate(-10deg);
+  }
+}
+
+/* ── Settings ── */
+.stepper-val {
+  animation: roll 0.25s var(--out) backwards;
+}
+@keyframes roll {
+  from {
+    opacity: 0;
+    translate: 0 var(--dy, 0);
+  }
+}
+.emoji-grid.stagger > * {
+  animation: pop 0.3s calc(var(--k, 9) * 16ms) var(--spring) backwards;
+}
+
+/* ── Data check sheet ── */
+.scrim {
+  animation: fade 0.25s backwards;
+}
+.sheet {
+  animation: sheet-up 0.42s cubic-bezier(0.2, 1.05, 0.3, 1) backwards;
+}
+@keyframes sheet-up {
+  from {
+    translate: 0 100%;
+  }
+}
+.scrim.leaving {
+  animation: fade-out 0.24s forwards;
+}
+.sheet.leaving {
+  animation: sheet-down 0.24s ease-in forwards;
+}
+@keyframes sheet-down {
+  to {
+    translate: 0 100%;
+  }
+}
+.spin {
+  animation: spin 0.8s linear infinite;
+}
+@keyframes spin {
+  to {
+    rotate: 360deg;
+  }
+}
+
+/* Android's "Remove animations" switch turns all of it off */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}

@@ -1,8 +1,9 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { Minus, Plus, RotateCcw, ShieldCheck, Trash2 } from 'lucide-react';
 import { DEFAULT_SETTINGS, updateSettings, useData } from '../data/store';
 import { fmtDur } from '../tracking/engine';
 import { SECTION_EMOJIS, fmtClock, withEnds, type Section } from '../tracking/sections';
+import { Reveal, useDirection, useFlip, vars } from '../ui/motion';
 
 const toInput = (min: number) => `${String(Math.floor(min / 60)).padStart(2, '0')}:${String(min % 60).padStart(2, '0')}`;
 const fromInput = (v: string) => {
@@ -15,6 +16,9 @@ export function Settings({ openHealth }: { openHealth: () => void }) {
   const { limitMin, sections } = data.settings;
   const [emojiFor, setEmojiFor] = useState<string | null>(null);
   const list = withEnds(sections);
+  const dir = useDirection(limitMin);
+  const rows = useRef<HTMLUListElement>(null);
+  useFlip(rows);
 
   const setSection = (id: string, patch: Partial<Section>) => {
     let next = sections.map((s) => (s.id === id ? { ...s, ...patch } : s));
@@ -44,14 +48,16 @@ export function Settings({ openHealth }: { openHealth: () => void }) {
         </div>
       </header>
       <div className="stack">
-        <section className="card">
+        <Reveal className="card">
           <h2 className="section-title">Daily limit</h2>
           <p className="muted small">What the gauge on Today fills up to.</p>
           <div className="stepper">
             <button className="round-btn" aria-label="15 minutes less" disabled={limitMin <= 15} onClick={() => updateSettings({ limitMin: limitMin - 15 })}>
               <Minus size={22} />
             </button>
-            <b className="stepper-val tnum">{fmtDur(limitMin * 60_000)}</b>
+            <b key={limitMin} className="stepper-val tnum" style={vars({ '--dy': `${dir * 22}px` })}>
+              {fmtDur(limitMin * 60_000)}
+            </b>
             <button className="round-btn" aria-label="15 minutes more" disabled={limitMin >= 16 * 60} onClick={() => updateSettings({ limitMin: limitMin + 15 })}>
               <Plus size={22} />
             </button>
@@ -63,9 +69,9 @@ export function Settings({ openHealth }: { openHealth: () => void }) {
               </button>
             ))}
           </div>
-        </section>
+        </Reveal>
 
-        <section className="card">
+        <Reveal className="card">
           <div className="card-head">
             <h2 className="section-title">Time sections</h2>
             <button className="link-btn" onClick={() => updateSettings({ sections: DEFAULT_SETTINGS.sections })}>
@@ -73,16 +79,28 @@ export function Settings({ openHealth }: { openHealth: () => void }) {
             </button>
           </div>
           <p className="muted small">Each section runs until the next one starts. Times snap to 15 minutes.</p>
-          <ul className="sec-edit">
+          <ul className="sec-edit stagger" ref={rows}>
             {list.map((s) => (
-              <li key={s.id}>
+              <li key={s.id} data-flip={s.id}>
                 <div className="sec-edit-row">
                   <button className="sec-emoji big" aria-label="Change emoji" onClick={() => setEmojiFor(emojiFor === s.id ? null : s.id)}>
                     {s.emoji}
                   </button>
                   <input className="text-in" value={s.name} maxLength={20} aria-label="Section name" onChange={(e) => setSection(s.id, { name: e.target.value })} />
-                  <input className="time-in" type="time" step={900} value={toInput(s.start)} aria-label={`${s.name} starts`} onChange={(e) => e.target.value && setSection(s.id, { start: fromInput(e.target.value) })} />
-                  <button className="icon-btn sm" aria-label={`Delete ${s.name}`} disabled={sections.length <= 1} onClick={() => updateSettings({ sections: sections.filter((x) => x.id !== s.id) })}>
+                  <input
+                    className="time-in"
+                    type="time"
+                    step={900}
+                    value={toInput(s.start)}
+                    aria-label={`${s.name} starts`}
+                    onChange={(e) => e.target.value && setSection(s.id, { start: fromInput(e.target.value) })}
+                  />
+                  <button
+                    className="icon-btn sm"
+                    aria-label={`Delete ${s.name}`}
+                    disabled={sections.length <= 1}
+                    onClick={() => updateSettings({ sections: sections.filter((x) => x.id !== s.id) })}
+                  >
                     <Trash2 size={17} />
                   </button>
                 </div>
@@ -90,7 +108,7 @@ export function Settings({ openHealth }: { openHealth: () => void }) {
                   {fmtClock(s.start)} – {fmtClock(s.end)}
                 </span>
                 {emojiFor === s.id && (
-                  <div className="emoji-grid">
+                  <div className="emoji-grid stagger">
                     {SECTION_EMOJIS.map((e) => (
                       <button
                         key={e}
@@ -111,15 +129,15 @@ export function Settings({ openHealth }: { openHealth: () => void }) {
           <button className="btn btn-soft btn-block" disabled={sections.length >= 10} onClick={addSection}>
             <Plus size={18} /> Add a section
           </button>
-        </section>
+        </Reveal>
 
-        <section className="card">
+        <Reveal className="card">
           <h2 className="section-title">Tracking</h2>
           <p className="muted small">See exactly what the app is reading from Android, and compare it with Digital Wellbeing.</p>
           <button className="btn btn-primary btn-block" onClick={openHealth}>
             <ShieldCheck size={18} /> Data check
           </button>
-        </section>
+        </Reveal>
         <p className="foot-note">Power Down · everything stays on your phone</p>
       </div>
     </>
