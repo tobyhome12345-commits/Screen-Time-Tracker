@@ -2,7 +2,6 @@ import { useMemo } from 'react';
 import type { StoredData } from '../data/store';
 import { computeStreaks, type Streaks } from '../tracking/streaks';
 
-
 /* Every app keeps the same colour on every chart. The 8 colours (CSS vars --c1…--c8, stepped
    separately for light and dark) go to your most-used apps of all time, in order. An app outside
    that top 8 borrows a free colour only in charts where it shows up. Charts show at most 5 apps
@@ -57,5 +56,8 @@ export function useStreaks(data: StoredData): Streaks {
   const { days, settings } = data;
   // Re-check when the day rolls over too.
   const dayStamp = new Date().toDateString();
-  return useMemo(() => computeStreaks(days, settings.limitHistory, settings.limitMin), [days, settings.limitHistory, settings.limitMin, dayStamp]);
+  return useMemo(
+    () => computeStreaks(days, settings.limitHistory, settings.limitMin, Date.now(), settings.freeDays),
+    [days, settings.limitHistory, settings.limitMin, settings.freeDays, dayStamp],
+  );
 }

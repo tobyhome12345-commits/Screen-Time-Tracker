@@ -1,5 +1,8 @@
-import { describe, expect, it } from 'vitest';
-import { mergeDays } from '../src/data/store';
+import { describe, expect, it, vi } from 'vitest';
+
+vi.mock('@capacitor/preferences', () => ({ Preferences: { get: async () => ({ value: null }), set: async () => {} } }));
+
+import { DEFAULT_SETTINGS, getData, mergeDays, setFreeDay, updateSettings } from '../src/data/store';
 import type { DaySummary } from '../src/tracking/engine';
 
 const day = (key: string, total: number, covered = true): DaySummary => ({
@@ -29,5 +32,17 @@ describe('mergeDays', () => {
   it('days nobody saved before are kept even if partial (better than nothing)', () => {
     const out = mergeDays({}, [day('2026-12-10', 40, false)]);
     expect(out['2026-12-10'].covered).toBe(false);
+  });
+});
+
+describe('setFreeDay', () => {
+  it('allows two a week, refuses a third, and undo gives one back', async () => {
+    await updateSettings(DEFAULT_SETTINGS);
+    for (const k of ['2026-12-16', '2026-12-14', '2026-12-14', '2026-12-18']) await setFreeDay(k, true);
+    expect(getData().settings.freeDays).toEqual(['2026-12-14', '2026-12-16']);
+    await setFreeDay('2026-12-14', false);
+    await setFreeDay('2026-12-18', true);
+    await setFreeDay('2026-12-21', true); // next week
+    expect(getData().settings.freeDays).toEqual(['2026-12-16', '2026-12-18', '2026-12-21']);
   });
 });

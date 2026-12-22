@@ -64,7 +64,9 @@ export function Trends({ openDay }: { openDay: (ts: number) => void }) {
       };
     });
     const limit = data.settings.limitMin * 60_000;
-    const under = finished.filter((d) => d.day!.total <= limitOn(d.day!.key, data.settings.limitHistory, data.settings.limitMin) * 60_000).length;
+    // Free days have no limit, so they aren't judged against it (their time still counts in averages).
+    const judged = finished.filter((d) => !data.settings.freeDays.includes(d.day!.key));
+    const under = judged.filter((d) => d.day!.total <= limitOn(d.day!.key, data.settings.limitHistory, data.settings.limitMin) * 60_000).length;
     const unlocks = finished.length ? Math.round(finished.reduce((s, d) => s + d.day!.unlocks, 0) / finished.length) : 0;
     const lowest = finished.length ? finished.reduce((a, b) => (b.day!.total < a.day!.total ? b : a)) : null;
     // Average per time section (over finished days)
@@ -81,6 +83,7 @@ export function Trends({ openDay }: { openDay: (ts: number) => void }) {
       withData,
       finished,
       avg,
+      judged,
       prevAvg,
       comparable,
       perDay,
@@ -149,7 +152,7 @@ export function Trends({ openDay }: { openDay: (ts: number) => void }) {
           <div className="tile">
             <span className="tile-label">Under limit</span>
             <b className="tile-value tnum">
-              <CountUp value={view.under} />/{view.finished.length}
+              <CountUp value={view.under} />/{view.judged.length}
             </b>
             <span className="tile-foot">days</span>
           </div>
@@ -179,6 +182,7 @@ export function Trends({ openDay }: { openDay: (ts: number) => void }) {
                   <b>
                     {new Date(picked.ts).toLocaleDateString(undefined, { weekday: 'long', day: 'numeric', month: 'short' })} ·{' '}
                     {picked.day ? fmtDur(picked.day.total) : 'no data'}
+                    {data.settings.freeDays.includes(dayKey(picked.ts)) && ' · free day 🚗'}
                   </b>
                   {picked.day && (
                     <button className="link-btn" onClick={() => openDay(picked.ts)}>

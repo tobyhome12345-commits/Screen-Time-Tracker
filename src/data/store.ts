@@ -3,7 +3,7 @@ import { Preferences } from '@capacitor/preferences';
 import { UsageStats, decode, type AppInfo } from '../native/usage';
 import { addDays, dayKey, startOfDay, summarize, type DaySummary } from '../tracking/engine';
 import { DEFAULT_SECTIONS, type Section } from '../tracking/sections';
-import { withLimitChange, type LimitChange } from '../tracking/streaks';
+import { freeDaysLeft, withLimitChange, type LimitChange } from '../tracking/streaks';
 
 /* Saved history. Android only keeps its raw usage records for about a week, so every finished
    day is summarised and stored here; that's what streaks and long-term stats will build on. */
@@ -30,9 +30,11 @@ export interface Settings {
   sections: Section[];
   /** When the limit was changed, so past days keep the limit they had (for streaks) */
   limitHistory: LimitChange[];
+  /** Day keys marked as free days (no limit, streak paused) */
+  freeDays: string[];
 }
 
-export const DEFAULT_SETTINGS: Settings = { limitMin: 4 * 60, sections: DEFAULT_SECTIONS, limitHistory: [] };
+export const DEFAULT_SETTINGS: Settings = { limitMin: 4 * 60, sections: DEFAULT_SECTIONS, limitHistory: [], freeDays: [] };
 
 export interface StoredData {
   schemaVersion: 1;
@@ -103,6 +105,13 @@ export async function updateSettings(patch: Partial<Settings>) {
   state = { ...state, settings: { ...old, ...patch } };
   emit();
   await save();
+}
+
+/** Mark or unmark a free day. Does nothing if that week's free days are all used. */
+export async function setFreeDay(key: string, on: boolean) {
+  const rest = state.settings.freeDays.filter((k) => k !== key);
+  if (on && !freeDaysLeft(rest, key)) return;
+  await updateSettings({ freeDays: on ? [...rest, key].sort() : rest });
 }
 
 let running: Promise<void> | null = null;

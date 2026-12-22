@@ -525,6 +525,43 @@ button.ms-emoji:active {
   transform: scale(1.2) rotate(-8deg);
 }
 
+/* ── Free days: the car drives in from the right (it faces left) ── */
+.free-card {
+  transition: transform 0.15s ease-out;
+}
+button.free-card:active {
+  transform: scale(0.98);
+}
+.free-card.on .free-car {
+  animation: drive-in 0.9s 0.1s cubic-bezier(0.15, 0.85, 0.3, 1) backwards;
+}
+@keyframes drive-in {
+  from {
+    translate: 100vw 0;
+    rotate: 6deg;
+  }
+  70% {
+    rotate: -5deg;
+  }
+}
+button.free-card .free-car {
+  animation: idle 2.6s 1s ease-in-out infinite;
+}
+@keyframes idle {
+  0%,
+  80%,
+  100% {
+    rotate: 0deg;
+  }
+  85%,
+  95% {
+    rotate: -7deg;
+  }
+  90% {
+    rotate: 7deg;
+  }
+}
+
 /* ── Milestone party ── */
 .celebrate {
   position: fixed;

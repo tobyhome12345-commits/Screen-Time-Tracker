@@ -2015,3 +2015,95 @@ body:has(.bg-glow) {
   font-size: min(14px, 4.3cqw);
   white-space: nowrap;
 }
+
+/* ───── Free days ───── */
+.free-card,
+.free-week {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 12px 14px;
+  text-align: left;
+}
+.free-car {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  flex: none;
+  font-size: 26px;
+  border-radius: var(--radius-sm);
+  background: var(--surface-2);
+}
+.free-main {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  font-size: 13.5px;
+  font-weight: 500;
+  color: var(--text-2);
+}
+.free-main b {
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: 19px;
+  line-height: 1.15;
+  text-transform: uppercase;
+  color: var(--text);
+}
+.free-card.on {
+  position: relative;
+  overflow: hidden;
+}
+.free-card.on::before {
+  content: '';
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 5px;
+  background: var(--hatch);
+}
+.free-card.on .free-car {
+  background: var(--active-soft);
+}
+.free-pips {
+  display: flex;
+  gap: 8px;
+}
+.pip {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: var(--radius-sm);
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+.pip.used {
+  background: var(--surface-2);
+  color: var(--text-3);
+}
+:root {
+  --hatch: repeating-linear-gradient(115deg, var(--streak) 0 4px, color-mix(in oklab, var(--streak) 45%, var(--surface)) 4px 8px);
+}
+.wd.free .wd-dot,
+.cal-day.free .band,
+.swatch.hatch {
+  background: var(--hatch);
+}
+.wd.free .wd-dot,
+.cal-day.free .num {
+  color: var(--streak-ink);
+  font-weight: 700;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.55);
+}
+.wd.free .wd-dot svg {
+  filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.55));
+}
+/* Times like "10:19 AM" fit on narrow phones too */
+.tile-value {
+  font-size: min(26px, 6.2vw);
+  white-space: nowrap;
+}

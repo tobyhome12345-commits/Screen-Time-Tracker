@@ -1,11 +1,12 @@
 import { useMemo, useRef, useState } from 'react';
-import { ChevronDown, ChevronLeft, ChevronRight, Clock, Flame, LayoutGrid, Sunrise, TriangleAlert, Unlock } from 'lucide-react';
+import { Car, ChevronDown, ChevronLeft, ChevronRight, Clock, Flame, LayoutGrid, Sunrise, TriangleAlert, Unlock } from 'lucide-react';
 import { useData, type StoredData } from '../data/store';
 import { addDays, fmtDur, startOfDay, topApps, dayKey, type DaySummary } from '../tracking/engine';
 import { fmtClock, sectionAt, sectionUsage } from '../tracking/sections';
 import { OTHER, colorsFor, useRanking, useStreaks, withOther } from '../ui/colors';
 import { limitOn, nextMilestone } from '../tracking/streaks';
 import { CountUp, Reveal, Seg, useDirection, useFlip, vars } from '../ui/motion';
+import { FreeDayCard } from '../ui/FreeDay';
 import { streakMessage } from './Streaks';
 import { AppIcon, Bubbles, Donut, Gauge, Legend, StackedColumns, nameOf, type Column } from '../ui/charts';
 
@@ -60,10 +61,13 @@ export function Today({ dayTs, setDayTs, openStreaks }: { dayTs: number; setDayT
           <span className="skeleton-arc" />
         </section>
       ) : !day ? (
-        <Reveal className="card empty">
-          <b>No records for this day</b>
-          <p className="muted">Android only keeps about a week of detail. This app saves every day from when it was installed.</p>
-        </Reveal>
+        <div key={dayTs} className="stack">
+          <Reveal className="card empty">
+            <b>No records for this day</b>
+            <p className="muted">Android only keeps about a week of detail. This app saves every day from when it was installed.</p>
+          </Reveal>
+          {dayTs >= oldest && dayTs < today && <FreeDayCard dayKey={dayKey(dayTs)} data={data} />}
+        </div>
       ) : (
         <DayView day={day} data={data} isToday={isToday} dir={dir} openStreaks={openStreaks} />
       )}
@@ -77,6 +81,7 @@ function DayView({ day, data, isToday, dir, openStreaks }: { day: DaySummary; da
   const limitMin = limitOn(day.key, data.settings.limitHistory, data.settings.limitMin);
   const limit = limitMin * 60_000;
   const over = day.total - limit;
+  const free = data.settings.freeDays.includes(day.key);
 
   return (
     <div className="stack">
@@ -84,15 +89,25 @@ function DayView({ day, data, isToday, dir, openStreaks }: { day: DaySummary; da
         <div className="hero-top">
           <span className="hero-kicker">{isToday ? 'Screen time so far' : 'Screen time'}</span>
           <span className="hero-limit">
-            <Clock size={14} /> {fmtDur(limit)} limit
+            {free ? (
+              <>
+                <Car size={15} /> Free day
+              </>
+            ) : (
+              <>
+                <Clock size={14} /> {fmtDur(limit)} limit
+              </>
+            )}
           </span>
         </div>
-        <Gauge value={day.total} limit={limit} live={isToday}>
+        <Gauge value={day.total} limit={limit} live={isToday} free={free}>
           {(shown) => (
             <>
               <b className="hero-total tnum">{fmtDur(shown)}</b>
-              <span key={over > 0 ? 'over' : 'left'} className={`hero-sub${over > 0 ? ' over' : ''}`}>
-                {over > 0 ? (
+              <span key={free ? 'free' : over > 0 ? 'over' : 'left'} className={`hero-sub${over > 0 && !free ? ' over' : ''}`}>
+                {free ? (
+                  `No limit ${isToday ? 'today' : 'that day'}`
+                ) : over > 0 ? (
                   <>
                     <TriangleAlert size={14} /> {fmtDur(over)} over your limit
                   </>
@@ -109,6 +124,7 @@ function DayView({ day, data, isToday, dir, openStreaks }: { day: DaySummary; da
       {/* The gauge stays put and glides to the new day; everything below slides in from that side. */}
       <div key={day.key} className="stack" style={dir ? vars({ '--dx': `${dir * 44}px` }) : undefined}>
         {isToday && <StreakCard data={data} used={day.total} limitMin={limitMin} onOpen={openStreaks} />}
+        <FreeDayCard dayKey={day.key} data={data} />
 
         <Reveal as="div" className="tiles stagger">
           <Tile icon={<Unlock size={18} />} tone="t1" label="Unlocks" value={<CountUp value={day.unlocks} />} />
@@ -160,7 +176,17 @@ function StreakCard({ data, used, limitMin, onOpen }: { data: StoredData; used: 
           const s = st.status.get(dayKey(ts)) ?? 'none';
           return (
             <span key={ts} className={`wd ${s}${ts === today ? ' today' : ''}`}>
-              <span className="wd-dot">{s === 'under' || s === 'live' ? <Flame size={14} strokeWidth={2.5} /> : s === 'over' || s === 'live-over' ? '×' : ''}</span>
+              <span className="wd-dot">
+                {s === 'under' || s === 'live' ? (
+                  <Flame size={14} strokeWidth={2.5} />
+                ) : s === 'free' ? (
+                  <Car size={17} strokeWidth={2.4} />
+                ) : s === 'over' || s === 'live-over' ? (
+                  '×'
+                ) : (
+                  ''
+                )}
+              </span>
               <span className="wd-day">{new Date(ts).toLocaleDateString(undefined, { weekday: 'narrow' })}</span>
             </span>
           );

@@ -1,8 +1,8 @@
 import { useState } from 'react';
-import { ChevronLeft, ChevronRight, Flame, Lock, Trophy } from 'lucide-react';
+import { Car, ChevronLeft, ChevronRight, Flame, Lock, Trophy } from 'lucide-react';
 import { useData } from '../data/store';
 import { addDays, dayKey, fmtDur, startOfDay } from '../tracking/engine';
-import { MILESTONES, limitOn, nextMilestone, type DayStatus, type Streaks as StreakInfo } from '../tracking/streaks';
+import { FREE_DAYS_PER_WEEK, MILESTONES, freeDaysLeft, limitOn, nextMilestone, type DayStatus, type Streaks as StreakInfo } from '../tracking/streaks';
 import { useStreaks } from '../ui/colors';
 import { Celebrate, CountUp, Reveal, Sparks, boing, useDirection, vars } from '../ui/motion';
 
@@ -12,11 +12,14 @@ const STATUS_WORD: Record<DayStatus, string> = {
   none: 'no records',
   live: 'today, under so far',
   'live-over': 'today, over your limit',
+  free: 'free day',
 };
-const isGood = (s?: DayStatus) => s === 'under' || s === 'live';
+/** Part of a streak's bar on the calendar (free days carry it through). */
+const isLinked = (s?: DayStatus) => s === 'under' || s === 'live' || s === 'free';
 
 /** Message under the streak number (shared with the card on Today). */
 export function streakMessage(st: StreakInfo, limitMin: number, usedToday: number) {
+  if (st.todayFree) return st.current ? 'Free day! No limit today, and your streak is safe 🚗' : 'Free day! No limit today. Start a streak tomorrow 🚗';
   if (st.todayOver) return 'Over your limit today. A fresh streak starts tomorrow 💪';
   const left = Math.max(0, limitMin * 60_000 - usedToday);
   if (st.current <= 1) return `Stay under ${fmtDur(limitMin * 60_000)} today to get it started (${fmtDur(left)} left)`;
@@ -34,6 +37,8 @@ export function Streaks() {
   const statuses = [...st.status.values()];
   const judged = statuses.filter((s) => s === 'under' || s === 'over').length;
   const under = statuses.filter((s) => s === 'under').length;
+  const isFree = data.settings.freeDays.includes(dayKey(today));
+  const freeLeft = freeDaysLeft(data.settings.freeDays, dayKey(today)) - (isFree ? 1 : 0);
 
   return (
     <>
@@ -110,6 +115,20 @@ export function Streaks() {
           </div>
         </Reveal>
 
+        <Reveal as="div" className="card free-week">
+          <span className="free-main">
+            <b>Free days</b>
+            <span>{freeLeft} left this week. Use one from the Today tab.</span>
+          </span>
+          <span className="free-pips stagger" aria-hidden>
+            {Array.from({ length: FREE_DAYS_PER_WEEK }, (_, i) => (
+              <span key={i} className={i < freeLeft ? 'pip' : 'pip used'}>
+                <Car size={20} strokeWidth={2.3} />
+              </span>
+            ))}
+          </span>
+        </Reveal>
+
         <StreakCalendar st={st} />
 
         <Reveal className="card">
@@ -142,7 +161,10 @@ export function Streaks() {
             })}
           </ul>
         </Reveal>
-        <p className="foot-note">Changing your limit only counts from that day on. Past days keep the limit they had.</p>
+        <p className="foot-note">
+          Changing your limit only counts from that day on. Past days keep the limit they had. Free days pause your streak without breaking it, and you get{' '}
+          {FREE_DAYS_PER_WEEK} every week (Monday to Sunday).
+        </p>
         {party && <Celebrate emoji={party.emoji} title={party.name} onDone={() => setParty(null)} />}
       </div>
     </>
@@ -193,9 +215,9 @@ function StreakCalendar({ st }: { st: StreakInfo }) {
           const col = (new Date(ts).getDay() + 6) % 7;
           const prev = st.status.get(dayKey(addDays(ts, -1)));
           const next = st.status.get(dayKey(addDays(ts, 1)));
-          const good = isGood(s);
-          const joinL = good && col > 0 && isGood(prev) && new Date(ts).getDate() > 1;
-          const joinR = good && col < 6 && isGood(next) && new Date(ts).getDate() < daysIn;
+          const good = isLinked(s);
+          const joinL = good && col > 0 && isLinked(prev) && new Date(ts).getDate() > 1;
+          const joinR = good && col < 6 && isLinked(next) && new Date(ts).getDate() < daysIn;
           const day = data.days[k];
           const label = `${new Date(ts).toLocaleDateString(undefined, { weekday: 'long', day: 'numeric', month: 'long' })}: ${s ? STATUS_WORD[s] : ts > today ? 'not yet' : 'no records'}${day ? `, ${fmtDur(day.total)} of ${fmtDur(limitOn(k, data.settings.limitHistory, data.settings.limitMin) * 60_000)}` : ''}`;
           return (
@@ -221,6 +243,10 @@ function StreakCalendar({ st }: { st: StreakInfo }) {
         <span className="key">
           <span className="swatch dot-over" />
           Over limit
+        </span>
+        <span className="key">
+          <span className="swatch hatch" />
+          Free day
         </span>
         <span className="key">
           <span className="swatch ring" />

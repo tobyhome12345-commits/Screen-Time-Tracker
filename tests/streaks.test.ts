@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { computeStreaks, limitOn, nextMilestone, withLimitChange } from '../src/tracking/streaks';
+import { computeStreaks, freeDaysLeft, limitOn, nextMilestone, withLimitChange } from '../src/tracking/streaks';
 import type { DaySummary } from '../src/tracking/engine';
 
 const H = 3600_000;
@@ -108,5 +108,64 @@ describe('streaks (limit 4h)', () => {
     expect(nextMilestone(0)?.days).toBe(3);
     expect(nextMilestone(7)?.days).toBe(14);
     expect(nextMilestone(400)).toBeNull();
+  });
+});
+
+describe('free days', () => {
+  const list: [string, number][] = [
+    ['2026-12-17', 2],
+    ['2026-12-18', 2],
+    ['2026-12-19', 9], // road trip
+    ['2026-12-20', 2],
+    ['2026-12-21', 2],
+  ];
+
+  it('pauses the streak: a big day neither breaks it nor adds to it', () => {
+    expect(computeStreaks(days(list), [], 240, NOW).current).toBe(2);
+    const st = computeStreaks(days(list), [], 240, NOW, ['2026-12-19']);
+    expect(st.status.get('2026-12-19')).toBe('free');
+    expect(st.current).toBe(4);
+    expect(st.best).toBe(4);
+  });
+
+  it('covers a day with no records too', () => {
+    const st = computeStreaks(days(list.filter(([k]) => k !== '2026-12-19')), [], 240, NOW, ['2026-12-19']);
+    expect(st.current).toBe(4);
+  });
+
+  it('today: going way over keeps the streak', () => {
+    const today: [string, number][] = [...list.slice(3, 4), ['2026-12-21', 11]];
+    expect(computeStreaks(days(today), [], 240, NOW).current).toBe(0);
+    const st = computeStreaks(days(today), [], 240, NOW, ['2026-12-21']);
+    expect(st).toMatchObject({ current: 1, todayFree: true, todayOver: false, todayCounts: false });
+  });
+
+  it('does not rescue a streak that a different day broke', () => {
+    const st = computeStreaks(
+      days([
+        ['2026-12-18', 2],
+        ['2026-12-19', 9],
+        ['2026-12-20', 9],
+        ['2026-12-21', 2],
+      ]),
+      [],
+      240,
+      NOW,
+      ['2026-12-19'],
+    );
+    expect(st.current).toBe(1);
+  });
+
+  it('two per Monday-Sunday week, fresh ones every Monday', () => {
+    const used = ['2026-12-14', '2026-12-20']; // Monday and Sunday of the same week
+    expect(freeDaysLeft([], '2026-12-16')).toBe(2);
+    expect(freeDaysLeft(used, '2026-12-16')).toBe(0);
+    expect(freeDaysLeft(used, '2026-12-20')).toBe(1); // its own slot doesn't count against it
+    expect(freeDaysLeft(used, '2026-12-21')).toBe(2);
+    expect(freeDaysLeft(used, '2026-12-13')).toBe(2);
+    // Weeks across a month end and a clock change (UK clocks go back on Sun 25 Oct 2026)
+    expect(freeDaysLeft(['2026-10-19', '2026-10-25'], '2026-10-24')).toBe(0);
+    expect(freeDaysLeft(['2026-10-19', '2026-10-25'], '2026-10-26')).toBe(2);
+    expect(freeDaysLeft(['2026-11-30'], '2026-12-06')).toBe(1);
   });
 });

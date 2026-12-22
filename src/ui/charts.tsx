@@ -28,7 +28,7 @@ export const nameOf = (pkg: string) => (pkg === OTHER ? 'Other apps' : labelFor(
 /* ───── Semi-circle gauge (today vs daily limit) ───── */
 
 /** The needle-less gauge: ticks and number sweep up together, turning red as they pass the limit. */
-export function Gauge({ value, limit, live, children }: { value: number; limit: number; live?: boolean; children: (shown: number) => ReactNode }) {
+export function Gauge({ value, limit, live, free, children }: { value: number; limit: number; live?: boolean; free?: boolean; children: (shown: number) => ReactNode }) {
   const shown = useTween(value, { dur: 1300 });
   const N = 27;
   const W = 310;
@@ -38,10 +38,10 @@ export function Gauge({ value, limit, live, children }: { value: number; limit: 
   const r2 = 148;
   const ratio = limit > 0 ? shown / limit : 0;
   const lit = Math.min(N, Math.round(Math.min(1, ratio) * N));
-  const over = ratio > 1;
+  const over = ratio > 1 && !free;
   return (
     <div className={`gauge${over ? ' is-over' : ''}`}>
-      <svg viewBox={`0 -2 ${W} ${cy + 10}`} role="img" aria-label={`${Math.round((limit > 0 ? value / limit : 0) * 100)}% of your daily limit`}>
+      <svg viewBox={`0 -2 ${W} ${cy + 10}`} role="img" aria-label={`${Math.round((limit > 0 ? value / limit : 0) * 100)}% of your ${free ? 'usual ' : ''}daily limit`}>
         {Array.from({ length: N }, (_, i) => {
           const a = Math.PI - (i / (N - 1)) * Math.PI;
           const cos = Math.cos(a);

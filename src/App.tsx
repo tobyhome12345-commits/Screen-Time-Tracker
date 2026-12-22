@@ -10,6 +10,7 @@ import { Today } from './screens/Today';
 import { Trends } from './screens/Trends';
 import { Settings } from './screens/Settings';
 import { Streaks } from './screens/Streaks';
+import { closeTopSheet } from './ui/Sheet';
 import { MilestoneWatch } from './ui/MilestoneWatch';
 import { useDirection, useLeaving, vars } from './ui/motion';
 
@@ -59,8 +60,8 @@ export function App() {
   // Android back: close the sheet, then go back to Today, then leave the app.
   const back = useRef(() => {});
   back.current = () => {
-    if (health) setHealth(false);
-    else if (tab !== 'today') setTab('today');
+    if (closeTopSheet()) return;
+    if (tab !== 'today') setTab('today');
     else void CapApp.exitApp();
   };
   useEffect(() => {
